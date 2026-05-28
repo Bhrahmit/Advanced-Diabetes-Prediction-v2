@@ -1,28 +1,54 @@
-# Advanced Diabetes Prediction
+# A Three-Model Ensemble Architecture for Diabetes Risk Prediction
 
-An AI-powered diabetes risk prediction project built with FastAPI, machine learning models, SHAP explanations, PDF reporting, and a RAG-based health chatbot.
+This project implements the research paper of the same name: a three-model diabetes risk prediction system that combines clinical, lifestyle, and biometric signals into a single FastAPI application. The platform is designed to be interpretable, report-ready, and interactive.
 
-## What It Does
+## Paper Summary
 
-- Predicts diabetes risk from clinical, lifestyle, and biometric inputs.
-- Serves a web UI from the FastAPI backend.
-- Returns model explanations with SHAP.
-- Generates a downloadable PDF medical report.
-- Includes a chatbot endpoint powered by LangGraph + Gemini.
+The paper proposes a weighted ensemble made from three separate models trained on three different datasets:
 
-## Project Structure
+- a clinical model trained on the Diabetes Prediction Dataset,
+- a lifestyle model trained on BRFSS 2015 health indicators,
+- a biometric model trained on the Pima Indians Diabetes Dataset.
 
-- `app.py` - FastAPI app, prediction API, report generation, chatbot endpoint.
-- `index.html` - Main frontend served at `/`.
-- `static/index.html` - Additional static frontend file.
-- `model.py` - Clinical model training / feature engineering pipeline.
-- `model_brfss.py` - BRFSS lifestyle model training.
-- `model_pima.py` - Pima Indians model training.
-- `chatbot.py` - RAG chatbot logic.
-- `pdf_report.py` - PDF report generation.
-- `user_input.py` - Request schema.
-- `Dataset/` - Training datasets.
-- `*.pkl` - Saved trained models and preprocessing artifacts.
+The ensemble adapts its weights depending on whether clinical lab values such as HbA1c and blood glucose are present. SHAP is used to explain predictions, ReportLab generates a PDF medical report, and a LangGraph-based chatbot provides conversational health guidance through Gemini.
+
+## Main Contributions
+
+- Combines three complementary diabetes datasets instead of relying on a single source.
+- Uses XGBoost-based classifiers with SMOTE and stratified training.
+- Applies dynamic ensemble weighting for clinical and non-clinical input scenarios.
+- Exposes SHAP explanations for local feature-level interpretability.
+- Generates a downloadable PDF report from each prediction.
+- Includes a RAG chatbot for follow-up health questions.
+
+## System Overview
+
+- `app.py` serves the frontend and exposes the prediction, report, health, version, and chat endpoints.
+- `model.py` contains the clinical training and feature-engineering pipeline.
+- `model_brfss.py` trains the BRFSS lifestyle model.
+- `model_pima.py` trains the Pima biometric model.
+- `chatbot.py` implements the LangGraph + Gemini conversational assistant.
+- `pdf_report.py` builds the report output.
+- `user_input.py` defines the request schema.
+- `Dataset/` stores the training datasets used in the paper.
+- `*.pkl` files store the trained models and preprocessing artifacts.
+
+## Key Methodology
+
+- Clinical preprocessing removes invalid age and gender cases and clips unrealistic BMI values.
+- Smoking history is encoded with both a risk score and an explicit unknown flag.
+- Age and BMI are bucketed into clinically meaningful categories.
+- BRFSS features are engineered from lifestyle indicators and risk proxies.
+- Pima features are extended with derived interaction and category variables.
+- Each model is evaluated in an imbalanced-learning pipeline using SMOTE.
+
+## Results and Outputs
+
+- Risk prediction as a probability and binary label.
+- Per-model probability breakdown for transparency.
+- SHAP-based explanation of the most important factors.
+- A downloadable PDF report summarizing the prediction.
+- A chatbot endpoint for contextual diabetes-related guidance.
 
 ## Requirements
 
@@ -33,7 +59,6 @@ An AI-powered diabetes risk prediction project built with FastAPI, machine learn
 ## Setup
 
 1. Create and activate a virtual environment.
-
 2. Install dependencies:
 
 ```bash
