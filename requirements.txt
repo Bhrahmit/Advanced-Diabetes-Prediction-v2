@@ -1,20 +1,37 @@
-fastapi
-uvicorn
-pydantic
-pandas
-numpy
+# Core web framework
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.6
+
+# Data & ML
+pandas==2.2.3
+numpy==1.26.4
 scikit-learn==1.8.0
-matplotlib
-seaborn
-imbalanced-learn
-xgboost
-shap
-reportlab
-python-dotenv
-langchain
-langchain-google-genai
-langchain-community
-langgraph
-faiss-cpu
-langchain-text-splitters
-joblib
+imbalanced-learn==0.13.0
+xgboost==2.1.4
+lightgbm==4.5.0
+joblib==1.4.2
+
+# Visualisation (used in training scripts, not at inference)
+matplotlib==3.9.3
+seaborn==0.13.2
+
+# Explainability
+shap==0.46.0
+lime==0.2.0.1
+
+# PDF generation
+reportlab==4.2.5
+
+# Environment / secrets
+python-dotenv==1.0.1
+
+# LangChain RAG chatbot (pin tightly — LangChain breaks APIs on every minor version)
+langchain==0.3.20
+langchain-google-genai==2.1.4
+langchain-community==0.3.20
+langchain-text-splitters==0.3.6
+langgraph==0.3.21
+
+# Vector store (FAISS CPU build)
+faiss-cpu==1.9.0.post1

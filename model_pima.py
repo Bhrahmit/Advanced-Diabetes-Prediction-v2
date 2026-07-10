@@ -17,7 +17,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-CSV_PATH = r"C:\Users\Smit Kumavat\Desktop\Advanced Diabetes Prediction\Dataset\pima_indians_diabetes.csv"
+CSV_PATH = r"Dataset\pima_indians_diabetes.csv"
 
 def main():
     print("=" * 60)
@@ -93,7 +93,9 @@ def main():
     
     pima_pipeline = Pipeline([
         ("preprocessor", preprocessor),
-        ("smote", SMOTE(random_state=42, k_neighbors=5)),
+        # k_neighbors=3 (not 5) is safer for small datasets (768 samples).
+        # Lower k means less aggressive synthetic interpolation.
+        ("smote", SMOTE(random_state=42, k_neighbors=3)),
         ("model", XGBClassifier(
             n_estimators=150,
             max_depth=4,
@@ -101,6 +103,11 @@ def main():
             eval_metric="logloss",
             random_state=42,
             n_jobs=-1,
+            # Regularization to reduce overfitting on this small dataset
+            subsample=0.8,
+            colsample_bytree=0.8,
+            reg_alpha=0.1,
+            reg_lambda=1.0,
         )),
     ])
     

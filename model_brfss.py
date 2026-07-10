@@ -18,7 +18,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 # Update this path to the BRFSS dataset location
-CSV_PATH = r"C:\Users\Smit Kumavat\Desktop\Advanced Diabetes Prediction\Dataset\diabetes_binary_health_indicators_BRFSS2015.csv"
+CSV_PATH = r"Dataset\diabetes_binary_health_indicators_BRFSS2015.csv"
 
 def main():
     print("=" * 60)

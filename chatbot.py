@@ -347,12 +347,14 @@ RESPONSE GUIDELINES:
         state["response"] = result.content
     except Exception as e:
         import traceback
-        print("\n" + "="*60)
-        print("❌ GEMINI LLM ERROR (Node 3 — generate_response):")
-        print("="*60)
-        traceback.print_exc()
-        print("="*60 + "\n")
-        state["response"] = f"❌ ERROR — paste this to Claude:\n\n{traceback.format_exc()}"
+        import logging
+        logging.getLogger(__name__).error("Gemini LLM error in generate_response", exc_info=True)
+        # User-friendly message — no internal details exposed
+        state["response"] = (
+            "I'm having trouble connecting to the AI service right now. "
+            "Please try again in a moment. If this keeps happening, check "
+            "that your GOOGLE_API_KEY is set correctly in the .env file. 🙏"
+        )
 
     return state
 
@@ -428,13 +430,12 @@ async def handle_chat(request: ChatRequest) -> dict:
         return {"reply": final_state["response"]}
     except Exception as e:
         import traceback
-        tb = traceback.format_exc()
-        print("\n" + "="*60)
-        print("❌ LANGGRAPH PIPELINE ERROR (handle_chat):")
-        print("="*60)
-        print(tb)
-        print("="*60 + "\n")
+        import logging
+        logging.getLogger(__name__).error("LangGraph pipeline error in handle_chat", exc_info=True)
         raise HTTPException(
             status_code=500,
-            detail=f"❌ LangGraph pipeline error — paste this to Claude:\n\n{tb}"
+            detail=(
+                "The health assistant encountered an error. "
+                "Please try again in a moment."
+            )
         )

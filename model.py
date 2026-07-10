@@ -1,139 +1,25 @@
-# # import libraries
-# import pandas as pd
-# import numpy as np
-# from sklearn.model_selection import train_test_split
-# from sklearn.metrics import accuracy_score
-# from sklearn.preprocessing import StandardScaler
-# from sklearn.preprocessing import OneHotEncoder
-# from imblearn.pipeline import Pipeline  
-# from sklearn.compose import ColumnTransformer
-# from imblearn.over_sampling import SMOTE
-# from sklearn.ensemble import RandomForestClassifier
-# from sklearn.linear_model import LogisticRegression
-# from xgboost import XGBClassifier
-# from sklearn.metrics import classification_report
-# import pickle
-
-# # load the dataset
-# data = pd.read_csv("C:/Users/Smit Kumavat/Downloads/diabetes_prediction_dataset.csv")
-# print("Real data:")
-# print(data.head())
-# print("\nData info:")
-# print(data.info())
-# print("\nData types:")
-# print(data.dtypes)
-# print("shape of data")
-# print(data.shape)
-# print("\nData shape:", data.shape)
-
-# # remove unrealistic bmi
-# data = data[data["bmi"] < 60]
-
-# # remove very small age
-# data = data[data["age"] > 10]
-
-# # separate features and target variable
-# X = data.drop("diabetes", axis=1)
-# y = data["diabetes"]
-
-# # identify categorical and numerical columns
-# categorical_cols = X.select_dtypes(include=["object"]).columns.tolist()
-# numerical_cols = X.select_dtypes(include=["int64", "float64"]).columns.tolist()
-# print(f"\nCategorical columns: {categorical_cols}")
-# print(f"Numerical columns: {numerical_cols}")
-
-# # Create preprocessing pipeline
-# preprocessor = ColumnTransformer(
-#     transformers=[
-#         ("num", StandardScaler(), numerical_cols),
-#         ("cat", OneHotEncoder(drop="first"), categorical_cols),
-#     ]
-# )
-
-
-# # train test split
-# X_train, X_test, y_train, y_test = train_test_split(
-#     X, y, test_size=0.2, stratify=y, random_state=47
-# )
-
-# # RandomForest pipeline
-# rf_pipeline = Pipeline([
-#     ('preprocessor', preprocessor),
-#     ('smote', SMOTE()),
-#     ('model', RandomForestClassifier(random_state=47))
-# ])
-
-# # Logistic pipeline
-# lr_pipeline = Pipeline([
-#     ('preprocessor', preprocessor),
-#     ('smote', SMOTE()),
-#     ('model', LogisticRegression(max_iter=1000,random_state=47))
-# ])
-
-# # XGBoost pipeline
-# xgb_pipeline = Pipeline([
-#     ('preprocessor', preprocessor),
-#     ('smote', SMOTE()),
-#     ('model', XGBClassifier(use_label_encoder=False, eval_metric='logloss',random_state=47))
-# ])
-
-# rf_pipeline.fit(X_train, y_train)
-# lr_pipeline.fit(X_train, y_train)
-# xgb_pipeline.fit(X_train, y_train)
-
-# rf_pred = rf_pipeline.predict(X_test)
-# lr_pred = lr_pipeline.predict(X_test)
-# xgb_pred = xgb_pipeline.predict(X_test)
-
-# print("RandomForest Accuracy:", accuracy_score(y_test, rf_pred))
-# print("\nRandomForest Report:\n")
-# print(classification_report(y_test, rf_pred))
-
-# print("Logistic Accuracy:", accuracy_score(y_test, lr_pred))
-# print("\nLogistic Report:\n")
-# print(classification_report(y_test, lr_pred))
-
-# print("XGBoost Accuracy:", accuracy_score(y_test, xgb_pred))
-# print("\nXGBoost Report:\n")
-# print(classification_report(y_test, xgb_pred))
-
-# print("RF train:", rf_pipeline.score(X_train, y_train))
-# print("RF test:", rf_pipeline.score(X_test, y_test))
-
-# print("LR train:", lr_pipeline.score(X_train, y_train))
-# print("LR test:", lr_pipeline.score(X_test, y_test))
-
-# print("XGB train:", xgb_pipeline.score(X_train, y_train))
-# print("XGB test:", xgb_pipeline.score(X_test, y_test))
-
-# best_model_name = "XGBoost"
-# print(f"\nBest model: {best_model_name}")
-
-# best_model = xgb_pipeline
-
-# # save the best model
-# with open("best_model.pkl", "wb") as f:
-#     pickle.dump(best_model, f)  
-
-# print("Best model saved successfully!")
-
 """
-Diabetes Dataset - Complete Preprocessing & ML Pipeline
-========================================================
-Fixes all bias/quality issues found during analysis:
-  1. Class imbalance        -> SMOTE oversampling
+Diabetes Dataset - Complete Preprocessing & ML Pipeline (Model 1 - Clinical)
+=============================================================================
+Dataset  : diabetes_prediction_dataset.csv  (~100 k samples)
+Algorithm: LightGBM (selected via F1 / ROC-AUC comparison)
+Outputs  : diabetes_model.pkl, diabetes_scaler.pkl, diabetes_clean.csv,
+           diabetes_model_evaluation.png
+
+Quality measures applied:
+  1. Class imbalance        -> SMOTE (only on train split)
   2. Smoking "No Info"      -> Separate boolean flag
-  3. "Other" gender         -> Dropped (only 18 rows, 0% diabetes)
+  3. "Other" gender         -> Dropped (18 rows, 0%% diabetes)
   4. Infant ages (< 1 yr)   -> Filtered out
-  5. Clinical leakage risk  -> Monitored via feature importance
+  5. Clinical leakage risk  -> Monitored via feature importance plot
   6. Data splitting         -> Stratified + SMOTE applied ONLY on train set
-  7. Evaluation             -> F1, ROC-AUC, Precision-Recall (not plain accuracy)
+  7. Evaluation             -> F1, ROC-AUC, Precision-Recall (not accuracy)
+
+Run:
+    python model.py
 """
 
-# ─────────────────────────────────────────────
-# 0. INSTALL DEPENDENCIES (run once)
-# ─────────────────────────────────────────────
-# pip install pandas numpy scikit-learn imbalanced-learn matplotlib seaborn
+# Dependencies: pip install pandas numpy scikit-learn imbalanced-learn matplotlib seaborn lightgbm
 
 import pandas as pd
 import numpy as np
@@ -144,7 +30,8 @@ warnings.filterwarnings("ignore")
 
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
 from sklearn.preprocessing import StandardScaler, LabelEncoder
-from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.ensemble import RandomForestClassifier
+from lightgbm import LGBMClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     classification_report, confusion_matrix,
@@ -163,8 +50,7 @@ print("=" * 60)
 print("STEP 1: Loading data")
 print("=" * 60)
 
-# [WARN]  Update this path to wherever your CSV lives
-CSV_PATH = r"C:\Users\Smit Kumavat\Desktop\new diabetes project\Dataset\diabetes_prediction_dataset.csv"
+CSV_PATH = r"Dataset\diabetes_prediction_dataset.csv"
 
 df = pd.read_csv(CSV_PATH, encoding="utf-8-sig")   # utf-8-sig strips the BOM (﻿) if present
 print(f"Raw shape: {df.shape}")
@@ -359,11 +245,15 @@ models = {
         random_state=42,
         n_jobs=-1
     ),
-    "Gradient Boosting": GradientBoostingClassifier(
+    "LightGBM": LGBMClassifier(
         n_estimators=200,
+        max_depth=8,
         learning_rate=0.05,
-        max_depth=5,
-        random_state=42
+        num_leaves=31,
+        is_unbalance=True,
+        random_state=42,
+        n_jobs=-1,
+        verbose=-1,
     ),
 }
 
@@ -386,6 +276,32 @@ for name, model in models.items():
     print(f"  F1-score          : {results[name]['f1']:.4f}")
     print(f"  ROC-AUC           : {results[name]['roc_auc']:.4f}")
     print(f"  Avg Precision     : {results[name]['avg_prec']:.4f}")
+
+# ─────────────────────────────────────────────
+# 9.5. STRATIFIED K-FOLD CROSS-VALIDATION
+# ─────────────────────────────────────────────
+print("\n" + "=" * 60)
+print("STEP 9.5: Stratified 5-Fold Cross-Validation")
+print("=" * 60)
+
+skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+for name_cv, model_cv in [
+    ("Logistic Regression", LogisticRegression(max_iter=1000, random_state=42)),
+    ("Random Forest", RandomForestClassifier(n_estimators=200, max_depth=12, random_state=42, n_jobs=-1)),
+    ("LightGBM", LGBMClassifier(n_estimators=200, max_depth=8, learning_rate=0.05, num_leaves=31, is_unbalance=True, random_state=42, n_jobs=-1, verbose=-1)),
+]:
+    # Use ImbPipeline so SMOTE is applied only on each training fold
+    cv_pipeline = ImbPipeline([
+        ('scaler', StandardScaler()),
+        ('smote', SMOTE(random_state=42, k_neighbors=5)),
+        ('model', model_cv),
+    ])
+    f1_scores = cross_val_score(cv_pipeline, X, y, cv=skf, scoring='f1', n_jobs=-1)
+    auc_scores = cross_val_score(cv_pipeline, X, y, cv=skf, scoring='roc_auc', n_jobs=-1)
+    print(f"\n{name_cv}:")
+    print(f"  F1-score   : {f1_scores.mean():.4f} ± {f1_scores.std():.4f}")
+    print(f"  ROC-AUC    : {auc_scores.mean():.4f} ± {auc_scores.std():.4f}")
 
 
 # ─────────────────────────────────────────────

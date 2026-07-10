@@ -959,6 +959,7 @@ def generate_pdf_report(
     prediction_result: dict,
     shap_features: list,
     plan: dict,
+    lime_features: list = None,
 ) -> bytes:
     """
     Generate a premium, clinic-grade PDF report.
@@ -1077,6 +1078,52 @@ def generate_pdf_report(
     story += _shap_table(shap_features, s)
     story.append(Spacer(1, 4*mm))
     story += _findings_box(shap_features, s)
+
+    # ── Section 4.5: LIME Local Explanation ────────────────────
+    if lime_features:
+        story += _section_header(
+            "SECTION 4.5 -- LIME LOCAL EXPLANATION",
+            "Instance-level feature importance via perturbation",
+            s, colors.HexColor("#7c3aed"))
+        story.append(Paragraph(
+            "LIME (Local Interpretable Model-agnostic Explanations) provides a complementary view to SHAP. "
+            "It perturbs your specific input to determine which features locally drive the prediction. "
+            "Positive weights increase your diabetes risk; negative weights decrease it.",
+            s["body"]))
+        story.append(Spacer(1, 3*mm))
+
+        lime_headers = [
+            Paragraph("Feature", s["table_header"]),
+            Paragraph("Rule / Condition", s["table_header"]),
+            Paragraph("Direction", s["table_header"]),
+            Paragraph("Weight", s["table_header"]),
+        ]
+        lime_tbl_data = [lime_headers]
+        for lf in lime_features:
+            direction = lf.get("direction", "positive")
+            is_risk = direction == "positive"
+            col = C_RED if is_risk else C_GREEN
+            dir_text = "↑ Increases Risk" if is_risk else "↓ Decreases Risk"
+            dir_ps = ParagraphStyle("lp", fontSize=8, fontName="Helvetica-Bold", textColor=col, leading=11)
+            lime_tbl_data.append([
+                Paragraph(lf.get("feature", ""), s["small_bold"]),
+                Paragraph(lf.get("rule", ""), s["small"]),
+                Paragraph(dir_text, dir_ps),
+                Paragraph(str(lf.get("weight", 0)), s["small"]),
+            ])
+        lime_tbl = Table(lime_tbl_data, colWidths=[35*mm, 65*mm, 35*mm, 33*mm])
+        lime_tbl.setStyle(TableStyle([
+            ("BACKGROUND",     (0, 0), (-1, 0),  colors.HexColor("#6d28d9")),
+            ("TEXTCOLOR",      (0, 0), (-1, 0),  C_WHITE),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [C_WHITE, colors.HexColor("#f8fafc")]),
+            ("GRID",           (0, 0), (-1, -1), 0.3, C_SLATE_BRD),
+            ("TOPPADDING",     (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING",  (0, 0), (-1, -1), 5),
+            ("LEFTPADDING",    (0, 0), (-1, -1), 7),
+            ("VALIGN",         (0, 0), (-1, -1), "MIDDLE"),
+        ]))
+        story.append(lime_tbl)
+        story.append(Spacer(1, 4*mm))
 
     # ═══════════════════════════════════════════════════════════
     #  PAGE 2 — Diet Plan

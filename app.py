@@ -1,9 +1,14 @@
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse, HTMLResponse
+from fastapi.responses import JSONResponse, HTMLResponse, Response
 from user_input import UserInput
 import joblib
+import logging
 import traceback
+import os
+import warnings
 import shap
+import lime
+import lime.lime_tabular
 import numpy as np
 import pandas as pd
 from pathlib import Path
@@ -14,7 +19,25 @@ from chatbot import ChatRequest, handle_chat
 import io
 from dotenv import load_dotenv
 
+# ── Suppress noisy-but-harmless third-party warnings ────────────────────────
+# sklearn warns when a fitted-with-names model receives a plain numpy array.
+# This happens inside SHAP/LIME which always pass numpy internally — safe to ignore.
+warnings.filterwarnings(
+    "ignore",
+    message="X does not have valid feature names",
+    category=UserWarning,
+)
+# LightGBM SHAP output format change warning — already handled in code.
+warnings.filterwarnings(
+    "ignore",
+    message="LightGBM binary classifier with TreeExplainer shap values output has changed",
+    category=UserWarning,
+)
+
 load_dotenv()   # loads .env from the project root
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
 BASE_DIR     = Path(__file__).resolve().parent
 MODEL_PATH   = BASE_DIR / "diabetes_model.pkl"
@@ -30,8 +53,9 @@ FEATURES = [
     "age_group", "bmi_category",
 ]
 
+# Smoking map uses lowercase canonical keys (matching UserInput.normalise_smoking)
 SMOKING_RISK_MAP = {
-    "No Info": 0, "No info": 0, "never": 0,
+    "no info": 0, "never": 0,
     "not current": 1, "ever": 2, "current": 3, "former": 4,
 }
 
@@ -91,6 +115,33 @@ try:
     print("[OK] Model 3 (Pima biometric) loaded")
 except Exception as e:
     print(f"⚠️  Model 3 not found (run model_pima.py first): {e}")
+
+# ── Load Stacked Meta-Model ──────────────────────────────────────────────
+META_MODEL_PATH = BASE_DIR / "stacked_meta_model.pkl"
+meta_model = None
+try:
+    meta_model = joblib.load(META_MODEL_PATH)
+    print(f"[OK] Stacked meta-model loaded (replaces fixed weights)")
+except Exception as e:
+    print(f"⚠️  Stacked meta-model not found (using fixed weights fallback): {e}")
+
+# ── Load LIME background data ────────────────────────────────────────────
+lime_explainer = None
+try:
+    clean_csv_path = BASE_DIR / "diabetes_clean.csv"
+    if clean_csv_path.exists():
+        _bg_data = pd.read_csv(clean_csv_path)
+        lime_explainer = lime.lime_tabular.LimeTabularExplainer(
+            training_data=_bg_data[FEATURES].values,
+            feature_names=FEATURES,
+            class_names=['No Diabetes', 'Diabetes'],
+            mode='classification',
+            random_state=42,
+        )
+        print(f"[OK] LIME explainer ready ({len(_bg_data)} background samples)")
+except Exception as e:
+    print(f"⚠️  LIME explainer failed to init: {e}")
+    traceback.print_exc()
 
 # ── Build SHAP explainers for ALL 3 models at startup ────────────────────
 shap_explainer = None
@@ -192,11 +243,10 @@ def _build_shap_list(features, shap_vals, display_names, value_labels, model_sou
 
 def engineer_features(data: UserInput, bmi: float) -> pd.DataFrame:
     """Apply the same feature engineering as model.py."""
-    age     = float(data.age)
-    age     = float(data.age)
+    age = float(data.age)  # single assignment (removed duplicate)
 
-    smoking_history = data.smoking_history
-    smoking_unknown = 1 if smoking_history in ("No Info", "No info") else 0
+    smoking_history = data.smoking_history          # already normalised by UserInput validator
+    smoking_unknown = 1 if smoking_history == "no info" else 0
     smoking_risk    = SMOKING_RISK_MAP.get(smoking_history, 0)
     gender_male     = 1 if data.gender == "Male" else 0
 
@@ -249,11 +299,14 @@ def engineer_features_brfss(data: UserInput) -> pd.DataFrame:
     diff_walk            = int(data.DiffWalk or 0)
 
     # Engineered features
-    multi_risk        = high_bp + high_chol + stroke + heart_disease_attack + diff_walk
-    age               = int(data.age)
-    age_senior        = 1 if age >= 60 else 0      # approximate BRFSS category 9+
-    poor_health_days  = 0                           # user didn't provide MentHlth/PhysHlth
-    low_income_no_doc = 0                           # user didn't provide Income/NoDocbcCost
+    multi_risk = high_bp + high_chol + stroke + heart_disease_attack + diff_walk
+    age        = int(data.age)
+    age_senior = 1 if age >= 60 else 0
+
+    # Use real user-provided values instead of always defaulting to 0
+    # (fixes the training/inference distribution mismatch — Change #6)
+    poor_health_days  = int((data.mental_health_days or 0) + (data.physical_health_days or 0))
+    low_income_no_doc = int(data.low_income_no_doc or 0)
 
     row = {
         "HighBP":               high_bp,
@@ -348,9 +401,17 @@ def engineer_features_pima(data: UserInput) -> pd.DataFrame:
     return pd.DataFrame([row])
 
 
+# ── CORS: do NOT combine allow_origins=["*"] with allow_credentials=True ─
+# That combination is rejected by all modern browsers (CORS spec).
+# Set ALLOWED_ORIGINS in your .env for production; defaults to localhost dev.
+_ALLOWED_ORIGINS = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://localhost:8000,http://127.0.0.1:8000,http://localhost:3000"
+).split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -741,13 +802,41 @@ def _run_ensemble_prediction(data: UserInput) -> dict:
             print(f"⚠️  Model 3 (Pima) failed, using M1 fallback: {pima_err}")
             prob_m3 = prob_m1
 
-    # ── 3-Model Weighted Ensemble ─────────────────────────────────────────
+    # ── 3-Model Ensemble (Stacked or Fixed-Weight) ─────────────────────────
     has_clinical = (data.HbA1c_level is not None and data.blood_glucose_level is not None)
-    W1 = W1_WITH_CLINICAL    if has_clinical else W1_WITHOUT_CLINICAL
-    W2 = W2_WITH_CLINICAL    if has_clinical else W2_WITHOUT_CLINICAL
-    W3 = W3_WITH_CLINICAL    if has_clinical else W3_WITHOUT_CLINICAL
+    use_stacking = meta_model is not None
 
-    prob_combined = W1 * prob_m1 + W2 * prob_m2 + W3 * prob_m3
+    if use_stacking:
+        # Stacked meta-model: learned combination from out-of-fold predictions.
+        # Input: [prob_m1, prob_m2, prob_m3]  — 3 features only.
+        # has_clinical is NOT a meta-model feature (it would leak the label during training).
+        # Instead we post-scale the stacked prob to reflect clinical-data presence.
+        meta_input = np.array([[prob_m1, prob_m2, prob_m3]])
+        prob_stacked = float(meta_model.predict_proba(meta_input)[0][1])
+
+        # Blend stacked output with fixed-weight output based on has_clinical.
+        # When labs are provided, trust the stacked result more; otherwise rely
+        # on fixed weights tuned for the no-lab scenario.
+        if has_clinical:
+            W1, W2, W3 = W1_WITH_CLINICAL, W2_WITH_CLINICAL, W3_WITH_CLINICAL
+            prob_fixed = W1 * prob_m1 + W2 * prob_m2 + W3 * prob_m3
+            prob_combined = 0.6 * prob_stacked + 0.4 * prob_fixed
+        else:
+            prob_combined = prob_stacked
+
+        # Extract learned weights for display (all 3 coefs = model probabilities)
+        coefs     = meta_model.coef_[0]   # shape (3,)
+        abs_coefs = np.abs(coefs)
+        W1 = round(abs_coefs[0] / abs_coefs.sum(), 2)
+        W2 = round(abs_coefs[1] / abs_coefs.sum(), 2)
+        W3 = round(abs_coefs[2] / abs_coefs.sum(), 2)
+    else:
+        # Fallback: fixed-weight soft voting
+        W1 = W1_WITH_CLINICAL    if has_clinical else W1_WITHOUT_CLINICAL
+        W2 = W2_WITH_CLINICAL    if has_clinical else W2_WITHOUT_CLINICAL
+        W3 = W3_WITH_CLINICAL    if has_clinical else W3_WITHOUT_CLINICAL
+        prob_combined = W1 * prob_m1 + W2 * prob_m2 + W3 * prob_m3
+
     percentage    = round(prob_combined * 100, 2)
     prediction    = int(prob_combined >= 0.50)
 
@@ -758,7 +847,18 @@ def _run_ensemble_prediction(data: UserInput) -> dict:
     if shap_explainer is not None:
         try:
             shap_values = shap_explainer.shap_values(input_scaled)
-            sv = shap_values[0] if shap_values.ndim == 2 else shap_values[0]
+            # shap_values can be:
+            #   list of arrays  — TreeExplainer on multi-class (LightGBM binary = 2-element list)
+            #   3-D ndarray     — newer shap versions for binary classifiers
+            #   2-D ndarray     — single-output case
+            if isinstance(shap_values, list):
+                # Binary classifier: index [1] is the positive class (diabetes)
+                sv = shap_values[1][0]
+            elif hasattr(shap_values, 'ndim') and shap_values.ndim == 3:
+                # (n_samples, n_features, n_classes) — take class-1, sample-0
+                sv = shap_values[0, :, 1]
+            else:
+                sv = shap_values[0]
             value_labels_m1 = {
                 "hypertension": "Yes" if data.hypertension else "No",
                 "gender_male":  data.gender,
@@ -834,6 +934,60 @@ def _run_ensemble_prediction(data: UserInput) -> dict:
             for item in shap_data:
                 item['bar_pct'] = round(item['abs_shap'] / global_max * 100, 1)
 
+    # ── LIME Explanation (instance-level, complements SHAP) ─────────────────
+    lime_data = []
+    if lime_explainer is not None and model is not None and scaler is not None:
+        try:
+            # LIME predict function: wraps the full Model 1 (clinical) pipeline.
+            # Pass a named DataFrame so sklearn doesn't warn about missing feature names.
+            def _lime_predict_fn(X_raw):
+                X_df = pd.DataFrame(X_raw, columns=FEATURES)
+                X_scaled = scaler.transform(X_df)
+                return model.predict_proba(X_scaled)
+
+            lime_exp = lime_explainer.explain_instance(
+                input_df.values[0],
+                _lime_predict_fn,
+                num_features=6,
+                top_labels=2,   # always compute both labels so label=1 is available
+            )
+            # Prefer positive-class explanation (diabetes = 1).
+            # LIME only stores labels it computed; fall back to label 0 and
+            # negate weights so positive weight still means "raises diabetes risk".
+            if 1 in lime_exp.local_exp:
+                lime_label  = 1
+                weight_sign = 1.0
+            else:
+                lime_label  = 0
+                weight_sign = -1.0
+
+            lime_list = lime_exp.as_list(label=lime_label)
+            max_lime = max(abs(v) for _, v in lime_list) if lime_list else 1.0
+
+            LIME_DISPLAY = {
+                "age": "Age", "bmi": "BMI", "hypertension": "Hypertension",
+                "heart_disease": "Heart Disease", "gender_male": "Gender",
+                "smoking_risk": "Smoking History", "smoking_unknown": "Smoking Unknown",
+                "age_group": "Age Group", "bmi_category": "BMI Category",
+            }
+
+            for feat_rule, weight in lime_list:
+                # Parse the feature name from LIME's rule string (e.g., "age > 45.00")
+                feat_name = feat_rule.split()[0] if feat_rule else feat_rule
+                display_name = LIME_DISPLAY.get(feat_name, feat_rule)
+                adj_weight = weight * weight_sign
+                lime_data.append({
+                    "feature": display_name,
+                    "rule": feat_rule,
+                    "weight": round(float(adj_weight), 4),
+                    "abs_weight": round(abs(float(adj_weight)), 4),
+                    "direction": "positive" if adj_weight > 0 else "negative",
+                    "bar_pct": round(abs(float(adj_weight)) / max_lime * 100, 1) if max_lime > 0 else 0,
+                })
+        except Exception as e:
+            print(f"⚠️  LIME explanation failed: {e}")
+            traceback.print_exc()
+
     # ── Personalised plan ─────────────────────────────────────────────────
     plan = generate_plan(data, bmi, percentage)
 
@@ -841,7 +995,8 @@ def _run_ensemble_prediction(data: UserInput) -> dict:
         "bmi": bmi, "prob_m1": prob_m1, "prob_m2": prob_m2, "prob_m3": prob_m3,
         "percentage": percentage, "prediction": prediction,
         "has_clinical": has_clinical, "W1": W1, "W2": W2, "W3": W3,
-        "shap_data": shap_data, "plan": plan,
+        "shap_data": shap_data, "lime_data": lime_data, "plan": plan,
+        "use_stacking": use_stacking,
     }
 
 
@@ -853,6 +1008,12 @@ def serve_frontend():
         return f.read()
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    """Return 204 No Content so browsers stop logging a 404 on every visit."""
+    return Response(status_code=204)
+
+
 @app.get("/health")
 def health_check():
     return JSONResponse(content={
@@ -860,6 +1021,8 @@ def health_check():
         "model1_clinical":   "loaded" if model is not None else "missing",
         "model2_brfss":      "loaded" if model_brfss is not None else "missing — run model_brfss.py",
         "model3_pima":       "loaded" if model_pima is not None else "missing — run model_pima.py",
+        "meta_model":        "loaded (stacking)" if meta_model is not None else "not loaded (using fixed weights)",
+        "lime_explainer":    "loaded" if lime_explainer is not None else "not loaded",
         "ensemble_active":   model is not None and model_brfss is not None and model_pima is not None,
     }, status_code=200 if model is not None else 500)
 
@@ -885,6 +1048,7 @@ def predict_result(data: UserInput):
                 "prediction":           res['prediction'],
                 "message":              "Diabetes" if res['prediction'] == 1 else "No Diabetes",
                 "shap_features":        res['shap_data'],
+                "lime_features":        res.get('lime_data', []),
                 "plan":                 res['plan'],
                 # Per-model breakdown for transparency
                 "prob_clinical":  round(res['prob_m1'] * 100, 2),
@@ -895,15 +1059,15 @@ def predict_result(data: UserInput):
                     "model2_lifestyle": res['W2'],
                     "model3_pima":      res['W3'],
                     "clinical_data_provided": res['has_clinical'],
+                    "use_stacking": res.get('use_stacking', False),
                 },
             },
         )
     except Exception as e:
-        error_detail = traceback.format_exc()
-        print(f"Prediction error:\n{error_detail}")
+        logger.error("Prediction failed", exc_info=True)
         raise HTTPException(
             status_code=500,
-            detail=f"Prediction error: {str(e)}\n\nFull traceback:\n{error_detail}"
+            detail="An internal prediction error occurred. Please try again or check server logs."
         )
 
 
@@ -960,7 +1124,7 @@ def generate_report(data: UserInput):
             "has_clinical":     res['has_clinical'],
         }
 
-        pdf_bytes = generate_pdf_report(patient_data, prediction_result, res['shap_data'], res['plan'])
+        pdf_bytes = generate_pdf_report(patient_data, prediction_result, res['shap_data'], res['plan'], lime_features=res.get('lime_data', []))
         filename = f"diabetes_report_{pd.Timestamp.now().strftime('%Y%m%d_%H%M%S')}.pdf"
         return StreamingResponse(
             io.BytesIO(pdf_bytes),
@@ -969,9 +1133,11 @@ def generate_report(data: UserInput):
         )
 
     except Exception as e:
-        error_detail = traceback.format_exc()
-        print(f"Report generation error:\n{error_detail}")
-        raise HTTPException(status_code=500, detail=f"Report error: {str(e)}")
+        logger.error("Report generation failed", exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail="An internal error occurred while generating the PDF report. Please try again."
+        )
 
 
 @app.post("/chat")
@@ -981,6 +1147,29 @@ async def chat_endpoint(request: ChatRequest):
     Requires GOOGLE_API_KEY env variable (free at aistudio.google.com).
     """
     return await handle_chat(request)
+
+
+# ── In-memory session profile store ──────────────────────────────────────────
+# Keyed by session_id; holds latest form_data + prediction_result so the
+# chatbot can reference the user's actual health numbers.
+_session_profiles: dict = {}
+
+
+@app.post("/update_profile")
+async def update_profile(payload: dict):
+    """
+    Store the user's form data + prediction result against their session_id.
+    Called automatically by the frontend after every successful prediction.
+    The chatbot can query this store to personalise its answers.
+    """
+    session_id = payload.get("session_id")
+    if not session_id:
+        raise HTTPException(status_code=400, detail="session_id is required")
+    _session_profiles[session_id] = {
+        "form_data":        payload.get("form_data", {}),
+        "prediction_result": payload.get("prediction_result", {}),
+    }
+    return JSONResponse(content={"status": "ok", "session_id": session_id})
 
 
 if __name__ == "__main__":
