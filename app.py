@@ -166,9 +166,21 @@ except Exception as e:
 shap_explainer_pima = None
 try:
     if model_pima is not None:
-        xgb_pima = model_pima.named_steps['model']
-        shap_explainer_pima = shap.TreeExplainer(xgb_pima)
-        print(f"[OK] SHAP explainer (Model 3 – Pima) ready.")
+        # SVM does not support TreeExplainer — use KernelExplainer (model-agnostic).
+        # Build a small background dataset from Pima dataset medians to keep startup fast.
+        _pima_bg = pd.DataFrame([{
+            "Pregnancies": 3.0, "Glucose": 117.0, "BloodPressure": 72.0,
+            "SkinThickness": 23.0, "Insulin": 79.8, "BMI": 32.0,
+            "DiabetesPedigreeFunction": 0.372, "Age": 29.0,
+            "glucose_category": 1, "bmi_category": 3,
+            "age_group": 0, "glucose_bmi_interaction": 117.0 * 32.0,
+            "high_pedigree": 0,
+        }] * 50)  # 50-row constant background — lightweight but valid
+        preprocessor_pima_bg = model_pima.named_steps['preprocessor']
+        _pima_bg_transformed = preprocessor_pima_bg.transform(_pima_bg)
+        _pima_predict_fn = lambda x: model_pima.named_steps['model'].predict_proba(x)
+        shap_explainer_pima = shap.KernelExplainer(_pima_predict_fn, _pima_bg_transformed)
+        print(f"[OK] SHAP explainer (Model 3 – Pima) ready (KernelExplainer for SVM).")
 except Exception as e:
     print(f"⚠️  SHAP explainer (Model 3) failed to init: {e}")
     traceback.print_exc()
@@ -875,7 +887,16 @@ def _run_ensemble_prediction(data: UserInput) -> dict:
             preprocessor_brfss = model_brfss.named_steps['preprocessor']
             input_brfss_transformed = preprocessor_brfss.transform(input_df_brfss)
             shap_vals_brfss = shap_explainer_brfss.shap_values(input_brfss_transformed)
-            sv_brfss = shap_vals_brfss[0] if hasattr(shap_vals_brfss, 'ndim') and shap_vals_brfss.ndim == 2 else shap_vals_brfss[0]
+            # shap_vals_brfss can be:
+            #   list of arrays  — TreeExplainer binary: [class0(n,f), class1(n,f)] — use class 1, sample 0
+            #   3-D ndarray     — (n_samples, n_features, n_classes) — take class-1, sample-0
+            #   2-D ndarray     — single-output (n_samples, n_features) — take sample-0
+            if isinstance(shap_vals_brfss, list):
+                sv_brfss = shap_vals_brfss[1][0]
+            elif hasattr(shap_vals_brfss, 'ndim') and shap_vals_brfss.ndim == 3:
+                sv_brfss = shap_vals_brfss[0, :, 1]
+            else:
+                sv_brfss = shap_vals_brfss[0]
             value_labels_brfss = {
                 "HighBP": "Yes" if data.HighBP else "No",
                 "HighChol": "Yes" if data.HighChol else "No",
@@ -896,7 +917,7 @@ def _run_ensemble_prediction(data: UserInput) -> dict:
                 transformed_feature_names.extend(cols if isinstance(cols, list) else list(cols))
             shap_data.extend(_build_shap_list(transformed_feature_names, sv_brfss, DISPLAY_NAMES_BRFSS, value_labels_brfss, "Lifestyle", exclude=SHAP_EXCLUDE_BRFSS))
         except Exception as e:
-            print(f"⚠️  SHAP (Model 2 – BRFSS) failed: {e}")
+            print(f"[WARN] SHAP (Model 2 - BRFSS) failed: {e}")
             traceback.print_exc()
 
     # --- Model 3: Pima Biometric SHAP ---
@@ -904,8 +925,15 @@ def _run_ensemble_prediction(data: UserInput) -> dict:
         try:
             preprocessor_pima = model_pima.named_steps['preprocessor']
             input_pima_transformed = preprocessor_pima.transform(input_df_pima)
-            shap_vals_pima = shap_explainer_pima.shap_values(input_pima_transformed)
-            sv_pima = shap_vals_pima[0] if hasattr(shap_vals_pima, 'ndim') and shap_vals_pima.ndim == 2 else shap_vals_pima[0]
+            # KernelExplainer returns a list [shap_class0, shap_class1]; use class-1 (diabetes)
+            shap_vals_pima = shap_explainer_pima.shap_values(input_pima_transformed, silent=True)
+            if isinstance(shap_vals_pima, list):
+                # Binary output: index [1] = positive class (diabetes)
+                sv_pima = shap_vals_pima[1][0]
+            elif hasattr(shap_vals_pima, 'ndim') and shap_vals_pima.ndim == 3:
+                sv_pima = shap_vals_pima[0, :, 1]
+            else:
+                sv_pima = shap_vals_pima[0]
             pedigree_val = compute_pedigree(data)
             value_labels_pima = {
                 "Glucose": str(float(data.blood_glucose_level)) if data.blood_glucose_level else "117.0",
