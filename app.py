@@ -101,7 +101,7 @@ try:
     brfss_features = joblib.load(BRFSS_FEATURES_PATH)
     print("[OK] Model 2 (BRFSS lifestyle) loaded")
 except Exception as e:
-    print(f"⚠️  Model 2 not found (run model_brfss.py first): {e}")
+    print(f"[WARN] Model 2 not found (run model_brfss.py first): {e}")
 
 # ── Load Model 3: Pima Indians ───────────────────────────────────────────
 PIMA_MODEL_PATH    = BASE_DIR / "pima_model.pkl"
@@ -114,7 +114,7 @@ try:
     pima_features = joblib.load(PIMA_FEATURES_PATH)
     print("[OK] Model 3 (Pima biometric) loaded")
 except Exception as e:
-    print(f"⚠️  Model 3 not found (run model_pima.py first): {e}")
+    print(f"[WARN] Model 3 not found (run model_pima.py first): {e}")
 
 # ── Load Stacked Meta-Model ──────────────────────────────────────────────
 META_MODEL_PATH = BASE_DIR / "stacked_meta_model.pkl"
@@ -123,7 +123,7 @@ try:
     meta_model = joblib.load(META_MODEL_PATH)
     print(f"[OK] Stacked meta-model loaded (replaces fixed weights)")
 except Exception as e:
-    print(f"⚠️  Stacked meta-model not found (using fixed weights fallback): {e}")
+    print(f"[WARN] Stacked meta-model not found (using fixed weights fallback): {e}")
 
 # ── Load LIME background data ────────────────────────────────────────────
 lime_explainer = None
@@ -140,7 +140,7 @@ try:
         )
         print(f"[OK] LIME explainer ready ({len(_bg_data)} background samples)")
 except Exception as e:
-    print(f"⚠️  LIME explainer failed to init: {e}")
+    print(f"[WARN] LIME explainer failed to init: {e}")
     traceback.print_exc()
 
 # ── Build SHAP explainers for ALL 3 models at startup ────────────────────
@@ -149,7 +149,7 @@ try:
     shap_explainer = shap.TreeExplainer(model)
     print(f"[OK] SHAP explainer (Model 1 – Clinical) ready. Features: {FEATURES}")
 except Exception as e:
-    print(f"⚠️  SHAP explainer (Model 1) failed to init: {e}")
+    print(f"[WARN] SHAP explainer (Model 1) failed to init: {e}")
     traceback.print_exc()
 
 shap_explainer_brfss = None
@@ -160,7 +160,7 @@ try:
         shap_explainer_brfss = shap.TreeExplainer(xgb_brfss)
         print(f"[OK] SHAP explainer (Model 2 – BRFSS) ready.")
 except Exception as e:
-    print(f"⚠️  SHAP explainer (Model 2) failed to init: {e}")
+    print(f"[WARN] SHAP explainer (Model 2) failed to init: {e}")
     traceback.print_exc()
 
 shap_explainer_pima = None
@@ -182,7 +182,7 @@ try:
         shap_explainer_pima = shap.KernelExplainer(_pima_predict_fn, _pima_bg_transformed)
         print(f"[OK] SHAP explainer (Model 3 – Pima) ready (KernelExplainer for SVM).")
 except Exception as e:
-    print(f"⚠️  SHAP explainer (Model 3) failed to init: {e}")
+    print(f"[WARN] SHAP explainer (Model 3) failed to init: {e}")
     traceback.print_exc()
 
 # ── Feature display config for all models ─────────────────────────────────
@@ -800,7 +800,7 @@ def _run_ensemble_prediction(data: UserInput) -> dict:
             input_df_brfss = engineer_features_brfss(data)
             prob_m2 = float(model_brfss.predict_proba(input_df_brfss)[0][1])
         except Exception as brfss_err:
-            print(f"⚠️  Model 2 (BRFSS) failed, using M1 fallback: {brfss_err}")
+            print(f"[WARN] Model 2 (BRFSS) failed, using M1 fallback: {brfss_err}")
             prob_m2 = prob_m1
 
     # ── Model 3: Pima Biometric ───────────────────────────────────────────
@@ -811,7 +811,7 @@ def _run_ensemble_prediction(data: UserInput) -> dict:
             input_df_pima = engineer_features_pima(data)
             prob_m3 = float(model_pima.predict_proba(input_df_pima)[0][1])
         except Exception as pima_err:
-            print(f"⚠️  Model 3 (Pima) failed, using M1 fallback: {pima_err}")
+            print(f"[WARN] Model 3 (Pima) failed, using M1 fallback: {pima_err}")
             prob_m3 = prob_m1
 
     # ── 3-Model Ensemble (Stacked or Fixed-Weight) ─────────────────────────
@@ -878,7 +878,7 @@ def _run_ensemble_prediction(data: UserInput) -> dict:
             }
             shap_data.extend(_build_shap_list(FEATURES, sv, DISPLAY_NAMES_M1, value_labels_m1, "Clinical", exclude=SHAP_EXCLUDE_M1))
         except Exception as e:
-            print(f"⚠️  SHAP (Model 1) failed: {e}")
+            print(f"[WARN] SHAP (Model 1) failed: {e}")
             traceback.print_exc()
 
     # --- Model 2: BRFSS Lifestyle SHAP ---
@@ -951,7 +951,7 @@ def _run_ensemble_prediction(data: UserInput) -> dict:
                 transformed_feature_names_pima.extend(cols if isinstance(cols, list) else list(cols))
             shap_data.extend(_build_shap_list(transformed_feature_names_pima, sv_pima, DISPLAY_NAMES_PIMA, value_labels_pima, "Pima", exclude=SHAP_EXCLUDE_PIMA))
         except Exception as e:
-            print(f"⚠️  SHAP (Model 3 – Pima) failed: {e}")
+            print(f"[WARN] SHAP (Model 3 - Pima) failed: {e}")
             traceback.print_exc()
 
     # Sort all SHAP features by absolute impact (descending)
@@ -1013,7 +1013,7 @@ def _run_ensemble_prediction(data: UserInput) -> dict:
                     "bar_pct": round(abs(float(adj_weight)) / max_lime * 100, 1) if max_lime > 0 else 0,
                 })
         except Exception as e:
-            print(f"⚠️  LIME explanation failed: {e}")
+            print(f"[WARN] LIME explanation failed: {e}")
             traceback.print_exc()
 
     # ── Personalised plan ─────────────────────────────────────────────────
