@@ -29,7 +29,10 @@ import matplotlib.pyplot as plt
 import warnings
 warnings.filterwarnings('ignore')
 
-CSV_PATH = r"Dataset\pima_indians_diabetes.csv"
+from pathlib import Path
+
+BASE_DIR  = Path(__file__).resolve().parent.parent
+CSV_PATH  = BASE_DIR / "Dataset" / "pima_indians_diabetes.csv"
 
 # ------------------------------------------------------------------
 # Helper: build a full pipeline for a given model
@@ -241,16 +244,16 @@ def main():
     print("=" * 70)
     # ------------------------------------------------------------------
 
-    joblib.dump(best_pipeline,   "pima_model.pkl")
-    joblib.dump(PIMA_FEATURES,   "pima_features.pkl")
+    joblib.dump(best_pipeline,   BASE_DIR / "models" / "pima_model.pkl")
+    joblib.dump(PIMA_FEATURES,   BASE_DIR / "models" / "pima_features.pkl")
     joblib.dump({
         "best_algorithm": best_name,
         "metrics":        best_row.to_dict()
-    }, "pima_model_info.pkl")
+    }, BASE_DIR / "models" / "pima_model_info.pkl")
 
-    print(f"[OK] Saved pima_model.pkl  ({best_name})")
-    print("[OK] Saved pima_features.pkl")
-    print("[OK] Saved pima_model_info.pkl")
+    print(f"[OK] Saved models/pima_model.pkl  ({best_name})")
+    print("[OK] Saved models/pima_features.pkl")
+    print("[OK] Saved models/pima_model_info.pkl")
 
     # ------------------------------------------------------------------
     print("\n" + "=" * 70)
@@ -305,9 +308,9 @@ def main():
                bbox_to_anchor=(0.5, -0.02))
 
     plt.tight_layout()
-    plt.savefig("pima_comparison.png", dpi=150, bbox_inches="tight")
+    plt.savefig(BASE_DIR / "outputs" / "pima_comparison.png", dpi=150, bbox_inches="tight")
     plt.close()
-    print("[OK] Saved pima_comparison.png")
+    print("[OK] Saved outputs/pima_comparison.png")
 
     # Probability distribution for winner
     y_prob_best = best_pipeline.predict_proba(X_test)[:, 1]
@@ -319,9 +322,9 @@ def main():
     plt.title(f"Predicted Probability Distribution — {best_name} (Pima)")
     plt.legend()
     plt.tight_layout()
-    plt.savefig("pima_evaluation.png", dpi=150, bbox_inches="tight")
+    plt.savefig(BASE_DIR / "outputs" / "pima_evaluation.png", dpi=150, bbox_inches="tight")
     plt.close()
-    print("[OK] Saved pima_evaluation.png")
+    print("[OK] Saved outputs/pima_evaluation.png")
 
     print("\n" + "=" * 70)
     print(f"Done! Best model: {best_name}  |  ROC-AUC: {best_row['ROC-AUC']:.4f}")

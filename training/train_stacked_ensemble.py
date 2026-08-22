@@ -33,7 +33,8 @@ import joblib
 import warnings
 warnings.filterwarnings("ignore")
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
+MODELS_DIR = BASE_DIR / "models"
 
 # ── Feature lists — must exactly mirror app.py ───────────────────────────
 CLINICAL_FEATURES = [
@@ -105,7 +106,7 @@ def main():
     print("=" * 60)
 
     # Load the shared evaluation corpus
-    csv_path = BASE_DIR / "diabetes_clean.csv"
+    csv_path = MODELS_DIR / "diabetes_clean.csv"
     if not csv_path.exists():
         print(f"[ERROR] {csv_path} not found. Run model.py first.")
         return
@@ -117,14 +118,14 @@ def main():
 
     # Load pre-trained M2 and M3 (used directly — no retraining needed)
     try:
-        model_brfss = joblib.load(BASE_DIR / "brfss_model.pkl")
+        model_brfss = joblib.load(MODELS_DIR / "brfss_model.pkl")
         print("[OK] BRFSS model loaded")
     except FileNotFoundError:
         print("[ERROR] brfss_model.pkl not found — run model_brfss.py first.")
         return
 
     try:
-        model_pima = joblib.load(BASE_DIR / "pima_model.pkl")
+        model_pima = joblib.load(MODELS_DIR / "pima_model.pkl")
         print("[OK] Pima model loaded")
     except FileNotFoundError:
         print("[ERROR] pima_model.pkl not found — run model_pima.py first.")
@@ -206,7 +207,7 @@ def main():
     print("STEP 4: Saving stacked_meta_model.pkl")
     print("=" * 60)
 
-    out_path = BASE_DIR / "stacked_meta_model.pkl"
+    out_path = MODELS_DIR / "stacked_meta_model.pkl"
     joblib.dump(meta_model, out_path)
     print(f"[OK] Saved: {out_path}")
     print("[OK] Meta-model trained on real OOF predictions — no synthetic data.")

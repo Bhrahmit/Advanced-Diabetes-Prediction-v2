@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse, HTMLResponse, Response
-from user_input import UserInput
+from app.schemas import UserInput
 import joblib
 import logging
 import traceback
@@ -14,8 +14,8 @@ import pandas as pd
 from pathlib import Path
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
-from pdf_report import generate_pdf_report
-from chatbot import ChatRequest, handle_chat
+from app.pdf_report import generate_pdf_report
+from app.chatbot import ChatRequest, handle_chat
 import io
 from dotenv import load_dotenv
 
@@ -39,9 +39,10 @@ load_dotenv()   # loads .env from the project root
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
-BASE_DIR     = Path(__file__).resolve().parent
-MODEL_PATH   = BASE_DIR / "diabetes_model.pkl"
-SCALER_PATH  = BASE_DIR / "diabetes_scaler.pkl"
+BASE_DIR     = Path(__file__).resolve().parent.parent   # project root
+MODELS_DIR   = BASE_DIR / "models"
+MODEL_PATH   = MODELS_DIR / "diabetes_model.pkl"
+SCALER_PATH  = MODELS_DIR / "diabetes_scaler.pkl"
 
 app = FastAPI()
 
@@ -91,8 +92,8 @@ except Exception as e:
     traceback.print_exc()
 
 # ── Load Model 2: BRFSS Lifestyle ────────────────────────────────────────
-BRFSS_MODEL_PATH    = BASE_DIR / "brfss_model.pkl"
-BRFSS_FEATURES_PATH = BASE_DIR / "brfss_features.pkl"
+BRFSS_MODEL_PATH    = MODELS_DIR / "brfss_model.pkl"
+BRFSS_FEATURES_PATH = MODELS_DIR / "brfss_features.pkl"
 
 model_brfss    = None
 brfss_features = None
@@ -104,8 +105,8 @@ except Exception as e:
     print(f"[WARN] Model 2 not found (run model_brfss.py first): {e}")
 
 # ── Load Model 3: Pima Indians ───────────────────────────────────────────
-PIMA_MODEL_PATH    = BASE_DIR / "pima_model.pkl"
-PIMA_FEATURES_PATH = BASE_DIR / "pima_features.pkl"
+PIMA_MODEL_PATH    = MODELS_DIR / "pima_model.pkl"
+PIMA_FEATURES_PATH = MODELS_DIR / "pima_features.pkl"
 
 model_pima    = None
 pima_features = None
@@ -117,7 +118,7 @@ except Exception as e:
     print(f"[WARN] Model 3 not found (run model_pima.py first): {e}")
 
 # ── Load Stacked Meta-Model ──────────────────────────────────────────────
-META_MODEL_PATH = BASE_DIR / "stacked_meta_model.pkl"
+META_MODEL_PATH = MODELS_DIR / "stacked_meta_model.pkl"
 meta_model = None
 try:
     meta_model = joblib.load(META_MODEL_PATH)
@@ -128,7 +129,7 @@ except Exception as e:
 # ── Load LIME background data ────────────────────────────────────────────
 lime_explainer = None
 try:
-    clean_csv_path = BASE_DIR / "diabetes_clean.csv"
+    clean_csv_path = MODELS_DIR / "diabetes_clean.csv"
     if clean_csv_path.exists():
         _bg_data = pd.read_csv(clean_csv_path)
         lime_explainer = lime.lime_tabular.LimeTabularExplainer(
@@ -1031,7 +1032,7 @@ def _run_ensemble_prediction(data: UserInput) -> dict:
 # ── Endpoints ─────────────────────────────────────────────────────────────
 @app.get("/", response_class=HTMLResponse)
 def serve_frontend():
-    html_path = BASE_DIR / "index.html"
+    html_path = BASE_DIR / "static" / "index.html"
     with html_path.open("r", encoding="utf-8") as f:
         return f.read()
 
@@ -1202,4 +1203,4 @@ async def update_profile(payload: dict):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)

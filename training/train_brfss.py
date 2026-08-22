@@ -29,7 +29,10 @@ import matplotlib.pyplot as plt
 import warnings
 warnings.filterwarnings('ignore')
 
-CSV_PATH = r"Dataset\diabetes_binary_health_indicators_BRFSS2015.csv"
+from pathlib import Path
+
+BASE_DIR  = Path(__file__).resolve().parent.parent
+CSV_PATH  = BASE_DIR / "Dataset" / "diabetes_binary_health_indicators_BRFSS2015.csv"
 
 # ------------------------------------------------------------------
 # Helper: build a full pipeline for a given model
@@ -233,14 +236,14 @@ def main():
     print("=" * 70)
     # ------------------------------------------------------------------
 
-    joblib.dump(best_pipeline,     "brfss_model.pkl")
-    joblib.dump(BRFSS_ALL_FEATURES,"brfss_features.pkl")
+    joblib.dump(best_pipeline,     BASE_DIR / "models" / "brfss_model.pkl")
+    joblib.dump(BRFSS_ALL_FEATURES, BASE_DIR / "models" / "brfss_features.pkl")
     joblib.dump({"best_algorithm": best_name, "metrics": best_row.to_dict()},
-                "brfss_model_info.pkl")
+                BASE_DIR / "models" / "brfss_model_info.pkl")
 
-    print(f"[OK] Saved brfss_model.pkl  ({best_name})")
-    print("[OK] Saved brfss_features.pkl")
-    print("[OK] Saved brfss_model_info.pkl")
+    print(f"[OK] Saved models/brfss_model.pkl  ({best_name})")
+    print("[OK] Saved models/brfss_features.pkl")
+    print("[OK] Saved models/brfss_model_info.pkl")
 
     # ------------------------------------------------------------------
     print("\n" + "=" * 70)
@@ -276,9 +279,9 @@ def main():
     ax.invert_yaxis()
 
     plt.tight_layout()
-    plt.savefig("brfss_comparison.png", dpi=150, bbox_inches="tight")
+    plt.savefig(BASE_DIR / "outputs" / "brfss_comparison.png", dpi=150, bbox_inches="tight")
     plt.close()
-    print("[OK] Saved brfss_comparison.png")
+    print("[OK] Saved outputs/brfss_comparison.png")
 
     # Probability distribution for winner
     y_prob_best = best_pipeline.predict_proba(X_test)[:, 1]
@@ -290,9 +293,9 @@ def main():
     plt.title(f"Predicted Probability Distribution — {best_name} (BRFSS)")
     plt.legend()
     plt.tight_layout()
-    plt.savefig("brfss_evaluation.png", dpi=150, bbox_inches="tight")
+    plt.savefig(BASE_DIR / "outputs" / "brfss_evaluation.png", dpi=150, bbox_inches="tight")
     plt.close()
-    print("[OK] Saved brfss_evaluation.png")
+    print("[OK] Saved outputs/brfss_evaluation.png")
 
     print("\n" + "=" * 70)
     print(f"Done! Best model: {best_name}  |  ROC-AUC: {best_row['ROC-AUC']:.4f}")

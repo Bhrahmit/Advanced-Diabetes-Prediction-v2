@@ -21,17 +21,30 @@ The ensemble adapts its weights depending on whether clinical lab values such as
 - Generates a downloadable PDF report from each prediction.
 - Includes a RAG chatbot for follow-up health questions.
 
-## System Overview
+## Project Structure
 
-- `app.py` serves the frontend and exposes the prediction, report, health, version, and chat endpoints.
-- `model.py` contains the clinical training and feature-engineering pipeline.
-- `model_brfss.py` trains the BRFSS lifestyle model.
-- `model_pima.py` trains the Pima biometric model.
-- `chatbot.py` implements the LangGraph + Gemini conversational assistant.
-- `pdf_report.py` builds the report output.
-- `user_input.py` defines the request schema.
-- `Dataset/` stores the training datasets used in the paper.
-- `*.pkl` files store the trained models and preprocessing artifacts.
+```
+├── app/                          # FastAPI application package
+│   ├── main.py                   # FastAPI app, endpoints, ensemble logic
+│   ├── schemas.py                # Pydantic request models (UserInput)
+│   ├── chatbot.py                # LangGraph + Gemini RAG chatbot
+│   └── pdf_report.py             # ReportLab PDF report generator
+│
+├── training/                     # Model training scripts (run once)
+│   ├── train_clinical.py         # Clinical LightGBM pipeline
+│   ├── train_brfss.py            # BRFSS lifestyle model pipeline
+│   ├── train_pima.py             # Pima biometric model pipeline
+│   ├── train_stacked_ensemble.py # Stacked meta-model (OOF)
+│   └── evaluate.py               # Evaluation & experiment results
+│
+├── models/                       # Trained model artifacts (.pkl)
+├── Dataset/                      # Training datasets
+├── static/                       # Frontend (index.html)
+├── outputs/                      # Evaluation charts & results
+├── requirements.txt
+├── .env.example
+└── README.md
+```
 
 ## Key Methodology
 
@@ -76,13 +89,13 @@ GOOGLE_API_KEY=your_api_key_here
 Start the FastAPI server with:
 
 ```bash
-python app.py
+python -m app.main
 ```
 
 Or run with Uvicorn directly:
 
 ```bash
-uvicorn app:app --reload
+uvicorn app.main:app --reload
 ```
 
 Open the app in your browser at:

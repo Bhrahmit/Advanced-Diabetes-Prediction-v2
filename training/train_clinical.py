@@ -26,6 +26,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 import warnings
+from pathlib import Path
 warnings.filterwarnings("ignore")
 
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
@@ -50,7 +51,8 @@ print("=" * 60)
 print("STEP 1: Loading data")
 print("=" * 60)
 
-CSV_PATH = r"Dataset\diabetes_prediction_dataset.csv"
+BASE_DIR  = Path(__file__).resolve().parent.parent
+CSV_PATH  = BASE_DIR / "Dataset" / "diabetes_prediction_dataset.csv"
 
 df = pd.read_csv(CSV_PATH, encoding="utf-8-sig")   # utf-8-sig strips the BOM (﻿) if present
 print(f"Raw shape: {df.shape}")
@@ -401,8 +403,8 @@ for i, v in enumerate(values):
     ax.text(i, v + 300, f"{v:,}", ha="center", fontsize=9)
 
 plt.tight_layout()
-plt.savefig("diabetes_model_evaluation.png", dpi=150, bbox_inches="tight")
-print("Saved: diabetes_model_evaluation.png")
+plt.savefig(BASE_DIR / "outputs" / "diabetes_model_evaluation.png", dpi=150, bbox_inches="tight")
+print("Saved: outputs/diabetes_model_evaluation.png")
 plt.show()
 
 
@@ -424,8 +426,8 @@ print("STEP 13: Saving clean dataset")
 print("=" * 60)
 
 df_export = df_clean[FEATURES + [TARGET]].copy()
-df_export.to_csv("diabetes_clean.csv", index=False)
-print(f"Saved: diabetes_clean.csv  ({df_export.shape[0]:,} rows × {df_export.shape[1]} cols)")
+df_export.to_csv(BASE_DIR / "models" / "diabetes_clean.csv", index=False)
+print(f"Saved: models/diabetes_clean.csv  ({df_export.shape[0]:,} rows × {df_export.shape[1]} cols)")
 
 
 # ─────────────────────────────────────────────
@@ -436,10 +438,10 @@ print("STEP 14: Saving best model & scaler")
 print("=" * 60)
 
 import joblib
-joblib.dump(best["model"], "diabetes_model.pkl")
-joblib.dump(scaler,        "diabetes_scaler.pkl")
-print(f"Saved: diabetes_model.pkl  ({best_name})")
-print("Saved: diabetes_scaler.pkl")
+joblib.dump(best["model"], BASE_DIR / "models" / "diabetes_model.pkl")
+joblib.dump(scaler,        BASE_DIR / "models" / "diabetes_scaler.pkl")
+print(f"Saved: models/diabetes_model.pkl  ({best_name})")
+print("Saved: models/diabetes_scaler.pkl")
 
 print("\n" + "=" * 60)
 print("PIPELINE COMPLETE [OK]")

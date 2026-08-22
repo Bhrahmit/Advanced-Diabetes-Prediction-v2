@@ -1,0 +1,538 @@
+{
+  "metadata": {
+    "version": "v2",
+    "description": "Evaluation results after model reselection: BRFSS best changed to Random Forest, Pima best changed to SVM (RBF). Model 1 (clinical LightGBM) unchanged.",
+    "generated_by": "generate_experiment_results_v2.py",
+    "model1_retrained": false,
+    "model2_new_best": "Random Forest (was XGBoost)",
+    "model3_new_best": "SVM (RBF) (was XGBoost)"
+  },
+  "model1_clinical": {
+    "model_name": "model1_clinical",
+    "algorithm": "LGBMClassifier",
+    "retrained": false,
+    "dataset": "diabetes_prediction_dataset.csv",
+    "test_size": 19815,
+    "classification_report": {
+      "0": {
+        "precision": 0.9559,
+        "recall": 0.845,
+        "f1-score": 0.897,
+        "support": 18115.0
+      },
+      "1": {
+        "precision": 0.2612,
+        "recall": 0.5841,
+        "f1-score": 0.361,
+        "support": 1700.0
+      },
+      "accuracy": 0.8226,
+      "macro avg": {
+        "precision": 0.6085,
+        "recall": 0.7146,
+        "f1-score": 0.629,
+        "support": 19815.0
+      },
+      "weighted avg": {
+        "precision": 0.8963,
+        "recall": 0.8226,
+        "f1-score": 0.851,
+        "support": 19815.0
+      }
+    },
+    "confusion_matrix": {
+      "matrix": [
+        [
+          15307,
+          2808
+        ],
+        [
+          707,
+          993
+        ]
+      ],
+      "TN": 15307,
+      "FP": 2808,
+      "FN": 707,
+      "TP": 993
+    },
+    "brier_score": 0.1199,
+    "accuracy": 0.8226,
+    "f1": 0.361,
+    "roc_auc": 0.8174,
+    "avg_precision": 0.2776,
+    "shap_top_features": [
+      {
+        "feature": "age",
+        "mean_abs_shap": 1.4225
+      },
+      {
+        "feature": "bmi",
+        "mean_abs_shap": 0.487
+      },
+      {
+        "feature": "smoking_unknown",
+        "mean_abs_shap": 0.2011
+      },
+      {
+        "feature": "hypertension",
+        "mean_abs_shap": 0.1223
+      },
+      {
+        "feature": "gender_male",
+        "mean_abs_shap": 0.1133
+      },
+      {
+        "feature": "age_group",
+        "mean_abs_shap": 0.0951
+      },
+      {
+        "feature": "heart_disease",
+        "mean_abs_shap": 0.0754
+      },
+      {
+        "feature": "bmi_category",
+        "mean_abs_shap": 0.0544
+      },
+      {
+        "feature": "smoking_risk",
+        "mean_abs_shap": 0.0447
+      }
+    ],
+    "note": "model1_clinical is unchanged -- still LightGBM. The saved diabetes_model.pkl was not retrained in this cycle."
+  },
+  "model2_brfss": {
+    "model_name": "model2_brfss",
+    "algorithm": "Random Forest",
+    "dataset": "diabetes_binary_health_indicators_BRFSS2015.csv",
+    "test_size": 50736,
+    "classification_report": {
+      "0": {
+        "precision": 0.9441,
+        "recall": 0.6669,
+        "f1-score": 0.7817,
+        "support": 43667.0
+      },
+      "1": {
+        "precision": 0.2688,
+        "recall": 0.7563,
+        "f1-score": 0.3966,
+        "support": 7069.0
+      },
+      "accuracy": 0.6794,
+      "macro avg": {
+        "precision": 0.6065,
+        "recall": 0.7116,
+        "f1-score": 0.5891,
+        "support": 50736.0
+      },
+      "weighted avg": {
+        "precision": 0.85,
+        "recall": 0.6794,
+        "f1-score": 0.728,
+        "support": 50736.0
+      }
+    },
+    "confusion_matrix": {
+      "matrix": [
+        [
+          29122,
+          14545
+        ],
+        [
+          1723,
+          5346
+        ]
+      ],
+      "TN": 29122,
+      "FP": 14545,
+      "FN": 1723,
+      "TP": 5346
+    },
+    "brier_score": 0.192,
+    "accuracy": 0.6794,
+    "f1": 0.3966,
+    "roc_auc": 0.7782,
+    "avg_precision": 0.3482,
+    "shap_top_features": [
+      {
+        "feature": "HighChol",
+        "mean_abs_shap": 0.0931
+      },
+      {
+        "feature": "CholCheck",
+        "mean_abs_shap": 0.0742
+      },
+      {
+        "feature": "poor_health_days",
+        "mean_abs_shap": 0.0473
+      },
+      {
+        "feature": "Stroke",
+        "mean_abs_shap": 0.0304
+      },
+      {
+        "feature": "age_senior",
+        "mean_abs_shap": 0.0286
+      },
+      {
+        "feature": "Veggies",
+        "mean_abs_shap": 0.0189
+      },
+      {
+        "feature": "HighBP",
+        "mean_abs_shap": 0.0178
+      },
+      {
+        "feature": "multi_risk",
+        "mean_abs_shap": 0.0176
+      },
+      {
+        "feature": "HeartDiseaseorAttack",
+        "mean_abs_shap": 0.0133
+      },
+      {
+        "feature": "Fruits",
+        "mean_abs_shap": 0.012
+      },
+      {
+        "feature": "HvyAlcoholConsump",
+        "mean_abs_shap": 0.0088
+      },
+      {
+        "feature": "DiffWalk",
+        "mean_abs_shap": 0.0043
+      },
+      {
+        "feature": "low_income_no_doc",
+        "mean_abs_shap": 0.001
+      },
+      {
+        "feature": "PhysActivity",
+        "mean_abs_shap": 0.0008
+      }
+    ],
+    "fairness_by_sex": {
+      "0.0": {
+        "n": 28531,
+        "positive_rate_true": 0.1292,
+        "f1": 0.3925,
+        "recall": 0.7718,
+        "roc_auc": 0.7902
+      },
+      "1.0": {
+        "n": 22205,
+        "positive_rate_true": 0.1524,
+        "f1": 0.4014,
+        "recall": 0.7394,
+        "roc_auc": 0.7636
+      }
+    },
+    "fairness_by_income": {
+      "1.0": {
+        "n": 1941,
+        "positive_rate_true": 0.2447,
+        "f1": 0.5143,
+        "recall": 0.8316,
+        "roc_auc": 0.7408
+      },
+      "2.0": {
+        "n": 2325,
+        "positive_rate_true": 0.271,
+        "f1": 0.5128,
+        "recall": 0.8429,
+        "roc_auc": 0.7103
+      },
+      "3.0": {
+        "n": 3162,
+        "positive_rate_true": 0.2233,
+        "f1": 0.474,
+        "recall": 0.8385,
+        "roc_auc": 0.7431
+      },
+      "4.0": {
+        "n": 3990,
+        "positive_rate_true": 0.1952,
+        "f1": 0.4428,
+        "recall": 0.8216,
+        "roc_auc": 0.7458
+      },
+      "5.0": {
+        "n": 5174,
+        "positive_rate_true": 0.172,
+        "f1": 0.4117,
+        "recall": 0.791,
+        "roc_auc": 0.7463
+      },
+      "6.0": {
+        "n": 7281,
+        "positive_rate_true": 0.1424,
+        "f1": 0.3753,
+        "recall": 0.7473,
+        "roc_auc": 0.7526
+      },
+      "7.0": {
+        "n": 8730,
+        "positive_rate_true": 0.1242,
+        "f1": 0.3593,
+        "recall": 0.7076,
+        "roc_auc": 0.7632
+      },
+      "8.0": {
+        "n": 18133,
+        "positive_rate_true": 0.081,
+        "f1": 0.3066,
+        "recall": 0.6417,
+        "roc_auc": 0.7811
+      }
+    }
+  },
+  "model3_pima": {
+    "model_name": "model3_pima",
+    "algorithm": "SVM (RBF)",
+    "svc_probability_enabled": true,
+    "dataset": "pima_indians_diabetes.csv",
+    "test_size": 154,
+    "classification_report": {
+      "0": {
+        "precision": 0.8621,
+        "recall": 0.75,
+        "f1-score": 0.8021,
+        "support": 100.0
+      },
+      "1": {
+        "precision": 0.6269,
+        "recall": 0.7778,
+        "f1-score": 0.6942,
+        "support": 54.0
+      },
+      "accuracy": 0.7597,
+      "macro avg": {
+        "precision": 0.7445,
+        "recall": 0.7639,
+        "f1-score": 0.7482,
+        "support": 154.0
+      },
+      "weighted avg": {
+        "precision": 0.7796,
+        "recall": 0.7597,
+        "f1-score": 0.7643,
+        "support": 154.0
+      }
+    },
+    "confusion_matrix": {
+      "matrix": [
+        [
+          75,
+          25
+        ],
+        [
+          12,
+          42
+        ]
+      ],
+      "TN": 75,
+      "FP": 25,
+      "FN": 12,
+      "TP": 42
+    },
+    "brier_score": 0.1713,
+    "accuracy": 0.7597,
+    "f1": 0.6942,
+    "roc_auc": 0.825,
+    "avg_precision": 0.7124,
+    "shap_top_features": [
+      {
+        "feature": "Pregnancies",
+        "mean_abs_shap": 0.0957
+      },
+      {
+        "feature": "Age",
+        "mean_abs_shap": 0.0788
+      },
+      {
+        "feature": "DiabetesPedigreeFunction",
+        "mean_abs_shap": 0.0504
+      },
+      {
+        "feature": "age_group",
+        "mean_abs_shap": 0.0457
+      },
+      {
+        "feature": "glucose_bmi_interaction",
+        "mean_abs_shap": 0.0364
+      },
+      {
+        "feature": "BMI",
+        "mean_abs_shap": 0.0245
+      },
+      {
+        "feature": "Insulin",
+        "mean_abs_shap": 0.023
+      },
+      {
+        "feature": "high_pedigree",
+        "mean_abs_shap": 0.02
+      },
+      {
+        "feature": "bmi_category",
+        "mean_abs_shap": 0.017
+      },
+      {
+        "feature": "Glucose",
+        "mean_abs_shap": 0.017
+      },
+      {
+        "feature": "glucose_category",
+        "mean_abs_shap": 0.0142
+      },
+      {
+        "feature": "BloodPressure",
+        "mean_abs_shap": 0.0093
+      },
+      {
+        "feature": "SkinThickness",
+        "mean_abs_shap": 0.0091
+      }
+    ],
+    "fairness_by_age_group": {
+      "21-29": {
+        "n": 85,
+        "positive_rate_true": 0.1882,
+        "f1": 0.3429,
+        "recall": 0.375,
+        "roc_auc": 0.7274
+      },
+      "30-44": {
+        "n": 40,
+        "positive_rate_true": 0.65,
+        "f1": 0.8727,
+        "recall": 0.9231,
+        "roc_auc": 0.8049
+      },
+      "45-59": {
+        "n": 23,
+        "positive_rate_true": 0.4783,
+        "f1": 0.8148,
+        "recall": 1.0,
+        "roc_auc": 0.8182
+      },
+      "60+": {
+        "n": 6,
+        "positive_rate_true": 0.1667,
+        "f1": 0.5,
+        "recall": 1.0,
+        "roc_auc": 0.8
+      }
+    }
+  },
+  "cross_dataset_ensemble_stress_test": {
+    "description": "Cross-dataset ensemble stress test on diabetes_clean.csv",
+    "corpus_size": 99071,
+    "positive_rate": 0.0858,
+    "weights": {
+      "W1_clinical": 0.25,
+      "W2_brfss": 0.4,
+      "W3_pima": 0.35
+    },
+    "field_defaulting": "Same as train_stacked_ensemble.py: BRFSS and Pima features approximated from clinical fields; missing fields use dataset medians or 0",
+    "ensemble_metrics": {
+      "n": 99071,
+      "accuracy": 0.906,
+      "f1": 0.2426,
+      "recall": 0.1754,
+      "roc_auc": 0.8256,
+      "brier_score": 0.0955,
+      "confusion_matrix": {
+        "matrix": [
+          [
+            88270,
+            2301
+          ],
+          [
+            7009,
+            1491
+          ]
+        ],
+        "TN": 88270,
+        "FP": 2301,
+        "FN": 7009,
+        "TP": 1491
+      }
+    },
+    "model1_clinical_solo": {
+      "n": 99071,
+      "accuracy": 0.829,
+      "f1": 0.3824,
+      "recall": 0.6171,
+      "roc_auc": 0.8361,
+      "brier_score": 0.116,
+      "confusion_matrix": {
+        "matrix": [
+          [
+            76884,
+            13687
+          ],
+          [
+            3255,
+            5245
+          ]
+        ],
+        "TN": 76884,
+        "FP": 13687,
+        "FN": 3255,
+        "TP": 5245
+      }
+    },
+    "model2_brfss_solo": {
+      "n": 99071,
+      "accuracy": 0.889,
+      "f1": 0.2819,
+      "recall": 0.2539,
+      "roc_auc": 0.7349,
+      "brier_score": 0.0905,
+      "confusion_matrix": {
+        "matrix": [
+          [
+            85921,
+            4650
+          ],
+          [
+            6342,
+            2158
+          ]
+        ],
+        "TN": 85921,
+        "FP": 4650,
+        "FN": 6342,
+        "TP": 2158
+      }
+    },
+    "model3_pima_solo": {
+      "n": 99071,
+      "accuracy": 0.8215,
+      "f1": 0.1864,
+      "recall": 0.2384,
+      "roc_auc": 0.6775,
+      "brier_score": 0.1326,
+      "confusion_matrix": {
+        "matrix": [
+          [
+            79360,
+            11211
+          ],
+          [
+            6474,
+            2026
+          ]
+        ],
+        "TN": 79360,
+        "FP": 11211,
+        "FN": 6474,
+        "TP": 2026
+      }
+    },
+    "model2_algorithm": "Random Forest",
+    "model3_algorithm": "SVM (RBF)"
+  }
+}
