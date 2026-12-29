@@ -1,0 +1,1264 @@
+{
+  "cohort": "pima",
+  "seeds": [
+    42
+  ],
+  "experiment_b": {
+    "42": {
+      "cov": {
+        "f1": 0.6139,
+        "auc": 0.8239,
+        "mean_cbar": 0.5053
+      },
+      "cov_conf": {
+        "f1": 0.6042,
+        "auc": 0.822,
+        "mean_cbar": 0.5053
+      },
+      "equal": {
+        "f1": 0.0,
+        "auc": 0.8107,
+        "mean_cbar": 0.5053
+      },
+      "two_point": {
+        "f1": 0.0,
+        "auc": 0.8137,
+        "mean_cbar": 0.5053
+      },
+      "route": {
+        "f1": 0.6833,
+        "auc": 0.825,
+        "mean_cbar": 0.5053
+      }
+    },
+    "pima": {
+      "42": {
+        "cohort": "pima",
+        "seed": 42,
+        "n_total": 154,
+        "n_eval": 154,
+        "refusals": 0,
+        "B": 2000,
+        "cov": {
+          "f1_point": 0.6139,
+          "f1_ci": [
+            0.5049,
+            0.7184
+          ],
+          "f1_formatted": "0.614 [0.505, 0.718]",
+          "auc_point": 0.8239,
+          "auc_ci": [
+            0.7541,
+            0.8885
+          ],
+          "auc_formatted": "0.824 [0.754, 0.889]"
+        }
+      }
+    },
+    "clinical": {
+      "42": {
+        "cohort": "clinical",
+        "seed": 42,
+        "n_total": 19815,
+        "n_eval": 19815,
+        "refusals": 0,
+        "B": 2000,
+        "cov": {
+          "f1_point": 0.3618,
+          "f1_ci": [
+            0.3443,
+            0.3775
+          ],
+          "f1_formatted": "0.362 [0.344, 0.377]",
+          "auc_point": 0.8203,
+          "auc_ci": [
+            0.8115,
+            0.8293
+          ],
+          "auc_formatted": "0.820 [0.811, 0.829]"
+        }
+      }
+    }
+  },
+  "experiment_a": {
+    "42": {
+      "0.25": {
+        "cov": {
+          "f1": 0.5435,
+          "auc": 0.81,
+          "mean_cbar": 0.3686
+        },
+        "cov_conf": {
+          "f1": 0.4819,
+          "auc": 0.7974,
+          "mean_cbar": 0.3686
+        },
+        "equal": {
+          "f1": 0.0,
+          "auc": 0.8002,
+          "mean_cbar": 0.3686
+        },
+        "two_point": {
+          "f1": 0.0,
+          "auc": 0.8024,
+          "mean_cbar": 0.3686
+        },
+        "route": {
+          "f1": 0.6545,
+          "auc": 0.8072,
+          "mean_cbar": 0.3686
+        }
+      },
+      "0.5": {
+        "cov": {
+          "f1": 0.4762,
+          "auc": 0.7743,
+          "mean_cbar": 0.2222
+        },
+        "cov_conf": {
+          "f1": 0.4675,
+          "auc": 0.7854,
+          "mean_cbar": 0.2222
+        },
+        "equal": {
+          "f1": 0.0,
+          "auc": 0.7713,
+          "mean_cbar": 0.2222
+        },
+        "two_point": {
+          "f1": 0.0,
+          "auc": 0.7717,
+          "mean_cbar": 0.2222
+        },
+        "route": {
+          "f1": 0.5051,
+          "auc": 0.7339,
+          "mean_cbar": 0.2222
+        }
+      },
+      "0.75": {
+        "cov": {
+          "f1": 0.1818,
+          "auc": 0.6969,
+          "mean_cbar": 0.0954
+        },
+        "cov_conf": {
+          "f1": 0.1875,
+          "auc": 0.6994,
+          "mean_cbar": 0.0954
+        },
+        "equal": {
+          "f1": 0.0,
+          "auc": 0.6946,
+          "mean_cbar": 0.0954
+        },
+        "two_point": {
+          "f1": 0.0,
+          "auc": 0.7,
+          "mean_cbar": 0.0954
+        },
+        "route": {
+          "f1": 0.25,
+          "auc": 0.677,
+          "mean_cbar": 0.0954
+        }
+      }
+    },
+    "pima": {
+      "42": {
+        "0.25": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.5169,
+            "auc": 0.78,
+            "mean_cbar": 0.3949
+          },
+          "cov_conf": {
+            "f1": 0.4691,
+            "auc": 0.7581,
+            "mean_cbar": 0.3949
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7724,
+            "mean_cbar": 0.3949
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7789,
+            "mean_cbar": 0.3949
+          },
+          "route": {
+            "f1": 0.6306,
+            "auc": 0.7942,
+            "mean_cbar": 0.3949
+          }
+        },
+        "0.5": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.338,
+            "auc": 0.8126,
+            "mean_cbar": 0.2627
+          },
+          "cov_conf": {
+            "f1": 0.3188,
+            "auc": 0.8,
+            "mean_cbar": 0.2627
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.8037,
+            "mean_cbar": 0.2627
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.8043,
+            "mean_cbar": 0.2627
+          },
+          "route": {
+            "f1": 0.5227,
+            "auc": 0.7856,
+            "mean_cbar": 0.2627
+          }
+        },
+        "0.75": {
+          "refusals": 5,
+          "total": 154,
+          "evaluated": 149,
+          "cov": {
+            "f1": 0.1587,
+            "auc": 0.7112,
+            "mean_cbar": 0.1567
+          },
+          "cov_conf": {
+            "f1": 0.1667,
+            "auc": 0.6776,
+            "mean_cbar": 0.1567
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7121,
+            "mean_cbar": 0.1567
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7128,
+            "mean_cbar": 0.1567
+          },
+          "route": {
+            "f1": 0.3056,
+            "auc": 0.67,
+            "mean_cbar": 0.1567
+          }
+        }
+      },
+      "43": {
+        "0.25": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.6042,
+            "auc": 0.8493,
+            "mean_cbar": 0.3934
+          },
+          "cov_conf": {
+            "f1": 0.5542,
+            "auc": 0.8415,
+            "mean_cbar": 0.3934
+          },
+          "equal": {
+            "f1": 0.0364,
+            "auc": 0.8598,
+            "mean_cbar": 0.3934
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.862,
+            "mean_cbar": 0.3934
+          },
+          "route": {
+            "f1": 0.6429,
+            "auc": 0.8372,
+            "mean_cbar": 0.3934
+          }
+        },
+        "0.5": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.5542,
+            "auc": 0.8206,
+            "mean_cbar": 0.2804
+          },
+          "cov_conf": {
+            "f1": 0.525,
+            "auc": 0.8254,
+            "mean_cbar": 0.2804
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.8267,
+            "mean_cbar": 0.2804
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.8263,
+            "mean_cbar": 0.2804
+          },
+          "route": {
+            "f1": 0.6606,
+            "auc": 0.8036,
+            "mean_cbar": 0.2804
+          }
+        },
+        "0.75": {
+          "refusals": 6,
+          "total": 154,
+          "evaluated": 148,
+          "cov": {
+            "f1": 0.3492,
+            "auc": 0.6676,
+            "mean_cbar": 0.1618
+          },
+          "cov_conf": {
+            "f1": 0.2414,
+            "auc": 0.6731,
+            "mean_cbar": 0.1618
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.703,
+            "mean_cbar": 0.1618
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7013,
+            "mean_cbar": 0.1618
+          },
+          "route": {
+            "f1": 0.439,
+            "auc": 0.6187,
+            "mean_cbar": 0.1618
+          }
+        }
+      },
+      "44": {
+        "0.25": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.5333,
+            "auc": 0.8126,
+            "mean_cbar": 0.3931
+          },
+          "cov_conf": {
+            "f1": 0.4691,
+            "auc": 0.8231,
+            "mean_cbar": 0.3931
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.822,
+            "mean_cbar": 0.3931
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.8202,
+            "mean_cbar": 0.3931
+          },
+          "route": {
+            "f1": 0.6415,
+            "auc": 0.7957,
+            "mean_cbar": 0.3931
+          }
+        },
+        "0.5": {
+          "refusals": 1,
+          "total": 154,
+          "evaluated": 153,
+          "cov": {
+            "f1": 0.4557,
+            "auc": 0.7491,
+            "mean_cbar": 0.2799
+          },
+          "cov_conf": {
+            "f1": 0.4474,
+            "auc": 0.7389,
+            "mean_cbar": 0.2799
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7681,
+            "mean_cbar": 0.2799
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7643,
+            "mean_cbar": 0.2799
+          },
+          "route": {
+            "f1": 0.5155,
+            "auc": 0.7381,
+            "mean_cbar": 0.2799
+          }
+        },
+        "0.75": {
+          "refusals": 6,
+          "total": 154,
+          "evaluated": 148,
+          "cov": {
+            "f1": 0.1071,
+            "auc": 0.6512,
+            "mean_cbar": 0.1487
+          },
+          "cov_conf": {
+            "f1": 0.1091,
+            "auc": 0.6621,
+            "mean_cbar": 0.1487
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.6625,
+            "mean_cbar": 0.1487
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.6625,
+            "mean_cbar": 0.1487
+          },
+          "route": {
+            "f1": 0.209,
+            "auc": 0.6219,
+            "mean_cbar": 0.1487
+          }
+        }
+      },
+      "45": {
+        "0.25": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.5316,
+            "auc": 0.823,
+            "mean_cbar": 0.4031
+          },
+          "cov_conf": {
+            "f1": 0.5263,
+            "auc": 0.8046,
+            "mean_cbar": 0.4031
+          },
+          "equal": {
+            "f1": 0.0364,
+            "auc": 0.8187,
+            "mean_cbar": 0.4031
+          },
+          "two_point": {
+            "f1": 0.0364,
+            "auc": 0.8204,
+            "mean_cbar": 0.4031
+          },
+          "route": {
+            "f1": 0.6239,
+            "auc": 0.8372,
+            "mean_cbar": 0.4031
+          }
+        },
+        "0.5": {
+          "refusals": 1,
+          "total": 154,
+          "evaluated": 153,
+          "cov": {
+            "f1": 0.4,
+            "auc": 0.7782,
+            "mean_cbar": 0.2775
+          },
+          "cov_conf": {
+            "f1": 0.2812,
+            "auc": 0.7598,
+            "mean_cbar": 0.2775
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7811,
+            "mean_cbar": 0.2775
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7856,
+            "mean_cbar": 0.2775
+          },
+          "route": {
+            "f1": 0.6154,
+            "auc": 0.795,
+            "mean_cbar": 0.2775
+          }
+        },
+        "0.75": {
+          "refusals": 7,
+          "total": 154,
+          "evaluated": 147,
+          "cov": {
+            "f1": 0.2414,
+            "auc": 0.7116,
+            "mean_cbar": 0.1512
+          },
+          "cov_conf": {
+            "f1": 0.2105,
+            "auc": 0.7265,
+            "mean_cbar": 0.1512
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7433,
+            "mean_cbar": 0.1512
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7412,
+            "mean_cbar": 0.1512
+          },
+          "route": {
+            "f1": 0.3714,
+            "auc": 0.668,
+            "mean_cbar": 0.1512
+          }
+        }
+      },
+      "46": {
+        "0.25": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.6087,
+            "auc": 0.8422,
+            "mean_cbar": 0.4016
+          },
+          "cov_conf": {
+            "f1": 0.6,
+            "auc": 0.8478,
+            "mean_cbar": 0.4016
+          },
+          "equal": {
+            "f1": 0.0364,
+            "auc": 0.8454,
+            "mean_cbar": 0.4016
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.8415,
+            "mean_cbar": 0.4016
+          },
+          "route": {
+            "f1": 0.6607,
+            "auc": 0.8345,
+            "mean_cbar": 0.4016
+          }
+        },
+        "0.5": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.4828,
+            "auc": 0.7404,
+            "mean_cbar": 0.2822
+          },
+          "cov_conf": {
+            "f1": 0.3377,
+            "auc": 0.7346,
+            "mean_cbar": 0.2822
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7659,
+            "mean_cbar": 0.2822
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7619,
+            "mean_cbar": 0.2822
+          },
+          "route": {
+            "f1": 0.5283,
+            "auc": 0.73,
+            "mean_cbar": 0.2822
+          }
+        },
+        "0.75": {
+          "refusals": 7,
+          "total": 154,
+          "evaluated": 147,
+          "cov": {
+            "f1": 0.25,
+            "auc": 0.649,
+            "mean_cbar": 0.154
+          },
+          "cov_conf": {
+            "f1": 0.2,
+            "auc": 0.6472,
+            "mean_cbar": 0.154
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7038,
+            "mean_cbar": 0.154
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7003,
+            "mean_cbar": 0.154
+          },
+          "route": {
+            "f1": 0.3077,
+            "auc": 0.5868,
+            "mean_cbar": 0.154
+          }
+        }
+      },
+      "47": {
+        "0.25": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.5581,
+            "auc": 0.8219,
+            "mean_cbar": 0.3951
+          },
+          "cov_conf": {
+            "f1": 0.4938,
+            "auc": 0.7902,
+            "mean_cbar": 0.3951
+          },
+          "equal": {
+            "f1": 0.0345,
+            "auc": 0.8,
+            "mean_cbar": 0.3951
+          },
+          "two_point": {
+            "f1": 0.0351,
+            "auc": 0.8028,
+            "mean_cbar": 0.3951
+          },
+          "route": {
+            "f1": 0.6429,
+            "auc": 0.8248,
+            "mean_cbar": 0.3951
+          }
+        },
+        "0.5": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.3143,
+            "auc": 0.7639,
+            "mean_cbar": 0.2868
+          },
+          "cov_conf": {
+            "f1": 0.2899,
+            "auc": 0.743,
+            "mean_cbar": 0.2868
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.771,
+            "mean_cbar": 0.2868
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7753,
+            "mean_cbar": 0.2868
+          },
+          "route": {
+            "f1": 0.58,
+            "auc": 0.7434,
+            "mean_cbar": 0.2868
+          }
+        },
+        "0.75": {
+          "refusals": 6,
+          "total": 154,
+          "evaluated": 148,
+          "cov": {
+            "f1": 0.1538,
+            "auc": 0.6209,
+            "mean_cbar": 0.1507
+          },
+          "cov_conf": {
+            "f1": 0.1613,
+            "auc": 0.6065,
+            "mean_cbar": 0.1507
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.6719,
+            "mean_cbar": 0.1507
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.6689,
+            "mean_cbar": 0.1507
+          },
+          "route": {
+            "f1": 0.3117,
+            "auc": 0.5685,
+            "mean_cbar": 0.1507
+          }
+        }
+      },
+      "48": {
+        "0.25": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.5682,
+            "auc": 0.8131,
+            "mean_cbar": 0.3933
+          },
+          "cov_conf": {
+            "f1": 0.5476,
+            "auc": 0.8091,
+            "mean_cbar": 0.3933
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.8052,
+            "mean_cbar": 0.3933
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.8085,
+            "mean_cbar": 0.3933
+          },
+          "route": {
+            "f1": 0.6355,
+            "auc": 0.7996,
+            "mean_cbar": 0.3933
+          }
+        },
+        "0.5": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.2535,
+            "auc": 0.7224,
+            "mean_cbar": 0.2659
+          },
+          "cov_conf": {
+            "f1": 0.2571,
+            "auc": 0.7087,
+            "mean_cbar": 0.2659
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.725,
+            "mean_cbar": 0.2659
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7239,
+            "mean_cbar": 0.2659
+          },
+          "route": {
+            "f1": 0.4667,
+            "auc": 0.7074,
+            "mean_cbar": 0.2659
+          }
+        },
+        "0.75": {
+          "refusals": 8,
+          "total": 154,
+          "evaluated": 146,
+          "cov": {
+            "f1": 0.1017,
+            "auc": 0.6658,
+            "mean_cbar": 0.1426
+          },
+          "cov_conf": {
+            "f1": 0.069,
+            "auc": 0.6795,
+            "mean_cbar": 0.1426
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7051,
+            "mean_cbar": 0.1426
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7018,
+            "mean_cbar": 0.1426
+          },
+          "route": {
+            "f1": 0.2353,
+            "auc": 0.635,
+            "mean_cbar": 0.1426
+          }
+        }
+      },
+      "49": {
+        "0.25": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.5169,
+            "auc": 0.7274,
+            "mean_cbar": 0.3969
+          },
+          "cov_conf": {
+            "f1": 0.4286,
+            "auc": 0.7306,
+            "mean_cbar": 0.3969
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7461,
+            "mean_cbar": 0.3969
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7446,
+            "mean_cbar": 0.3969
+          },
+          "route": {
+            "f1": 0.5641,
+            "auc": 0.7304,
+            "mean_cbar": 0.3969
+          }
+        },
+        "0.5": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.4,
+            "auc": 0.7604,
+            "mean_cbar": 0.2656
+          },
+          "cov_conf": {
+            "f1": 0.3944,
+            "auc": 0.7593,
+            "mean_cbar": 0.2656
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7661,
+            "mean_cbar": 0.2656
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7674,
+            "mean_cbar": 0.2656
+          },
+          "route": {
+            "f1": 0.4516,
+            "auc": 0.7163,
+            "mean_cbar": 0.2656
+          }
+        },
+        "0.75": {
+          "refusals": 8,
+          "total": 154,
+          "evaluated": 146,
+          "cov": {
+            "f1": 0.3607,
+            "auc": 0.7606,
+            "mean_cbar": 0.1569
+          },
+          "cov_conf": {
+            "f1": 0.3103,
+            "auc": 0.7536,
+            "mean_cbar": 0.1569
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7584,
+            "mean_cbar": 0.1569
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7598,
+            "mean_cbar": 0.1569
+          },
+          "route": {
+            "f1": 0.4444,
+            "auc": 0.7404,
+            "mean_cbar": 0.1569
+          }
+        }
+      },
+      "50": {
+        "0.25": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.4762,
+            "auc": 0.7554,
+            "mean_cbar": 0.3949
+          },
+          "cov_conf": {
+            "f1": 0.4198,
+            "auc": 0.7326,
+            "mean_cbar": 0.3949
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7333,
+            "mean_cbar": 0.3949
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7378,
+            "mean_cbar": 0.3949
+          },
+          "route": {
+            "f1": 0.6,
+            "auc": 0.7648,
+            "mean_cbar": 0.3949
+          }
+        },
+        "0.5": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.3288,
+            "auc": 0.7557,
+            "mean_cbar": 0.2816
+          },
+          "cov_conf": {
+            "f1": 0.3188,
+            "auc": 0.7378,
+            "mean_cbar": 0.2816
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7456,
+            "mean_cbar": 0.2816
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.747,
+            "mean_cbar": 0.2816
+          },
+          "route": {
+            "f1": 0.5053,
+            "auc": 0.76,
+            "mean_cbar": 0.2816
+          }
+        },
+        "0.75": {
+          "refusals": 5,
+          "total": 154,
+          "evaluated": 149,
+          "cov": {
+            "f1": 0.1356,
+            "auc": 0.6435,
+            "mean_cbar": 0.1498
+          },
+          "cov_conf": {
+            "f1": 0.0702,
+            "auc": 0.6661,
+            "mean_cbar": 0.1498
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.6114,
+            "mean_cbar": 0.1498
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.6117,
+            "mean_cbar": 0.1498
+          },
+          "route": {
+            "f1": 0.303,
+            "auc": 0.6163,
+            "mean_cbar": 0.1498
+          }
+        }
+      },
+      "51": {
+        "0.25": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.5684,
+            "auc": 0.8383,
+            "mean_cbar": 0.39
+          },
+          "cov_conf": {
+            "f1": 0.5169,
+            "auc": 0.8222,
+            "mean_cbar": 0.39
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.8096,
+            "mean_cbar": 0.39
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.8159,
+            "mean_cbar": 0.39
+          },
+          "route": {
+            "f1": 0.7288,
+            "auc": 0.8409,
+            "mean_cbar": 0.39
+          }
+        },
+        "0.5": {
+          "refusals": 0,
+          "total": 154,
+          "evaluated": 154,
+          "cov": {
+            "f1": 0.4615,
+            "auc": 0.7893,
+            "mean_cbar": 0.2902
+          },
+          "cov_conf": {
+            "f1": 0.4,
+            "auc": 0.77,
+            "mean_cbar": 0.2902
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7798,
+            "mean_cbar": 0.2902
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7798,
+            "mean_cbar": 0.2902
+          },
+          "route": {
+            "f1": 0.5773,
+            "auc": 0.7685,
+            "mean_cbar": 0.2902
+          }
+        },
+        "0.75": {
+          "refusals": 6,
+          "total": 154,
+          "evaluated": 148,
+          "cov": {
+            "f1": 0.1967,
+            "auc": 0.736,
+            "mean_cbar": 0.1601
+          },
+          "cov_conf": {
+            "f1": 0.1724,
+            "auc": 0.7151,
+            "mean_cbar": 0.1601
+          },
+          "equal": {
+            "f1": 0.0,
+            "auc": 0.7469,
+            "mean_cbar": 0.1601
+          },
+          "two_point": {
+            "f1": 0.0,
+            "auc": 0.7479,
+            "mean_cbar": 0.1601
+          },
+          "route": {
+            "f1": 0.4267,
+            "auc": 0.7129,
+            "mean_cbar": 0.1601
+          }
+        }
+      }
+    }
+  },
+  "last_cohort": "clinical",
+  "last_seeds": [
+    42
+  ],
+  "experiment_verify": {
+    "pima": {
+      "42": {
+        "refusals": 0,
+        "total": 154,
+        "evaluated": 154,
+        "cov": {
+          "f1": 0.6139,
+          "auc": 0.8239,
+          "mean_cbar": 0.5053
+        },
+        "cov_conf": {
+          "f1": 0.6042,
+          "auc": 0.822,
+          "mean_cbar": 0.5053
+        },
+        "equal": {
+          "f1": 0.0,
+          "auc": 0.8107,
+          "mean_cbar": 0.5053
+        },
+        "two_point": {
+          "f1": 0.0,
+          "auc": 0.8137,
+          "mean_cbar": 0.5053
+        },
+        "route": {
+          "f1": 0.6833,
+          "auc": 0.825,
+          "mean_cbar": 0.5053
+        }
+      }
+    }
+  },
+  "experiment_a_agg": {
+    "pima": {
+      "0.25": {
+        "refusals_mean": 0.0,
+        "refusals_std": 0.0,
+        "cov": {
+          "f1_mean": 0.5483,
+          "f1_std": 0.0413,
+          "auc_mean": 0.8063,
+          "auc_std": 0.0398,
+          "cbar_mean": 0.3956,
+          "cbar_std": 0.004
+        },
+        "cov_conf": {
+          "f1_mean": 0.5025,
+          "f1_std": 0.0573,
+          "auc_mean": 0.796,
+          "auc_std": 0.0424,
+          "cbar_mean": 0.3956,
+          "cbar_std": 0.004
+        },
+        "equal": {
+          "f1_mean": 0.0144,
+          "f1_std": 0.0186,
+          "auc_mean": 0.8012,
+          "auc_std": 0.0404,
+          "cbar_mean": 0.3956,
+          "cbar_std": 0.004
+        },
+        "two_point": {
+          "f1_mean": 0.0072,
+          "f1_std": 0.0151,
+          "auc_mean": 0.8033,
+          "auc_std": 0.0394,
+          "cbar_mean": 0.3956,
+          "cbar_std": 0.004
+        },
+        "route": {
+          "f1_mean": 0.6371,
+          "f1_std": 0.0421,
+          "auc_mean": 0.8059,
+          "auc_std": 0.0366,
+          "cbar_mean": 0.3956,
+          "cbar_std": 0.004
+        }
+      },
+      "0.5": {
+        "refusals_mean": 0.2,
+        "refusals_std": 0.42,
+        "cov": {
+          "f1_mean": 0.3989,
+          "f1_std": 0.0914,
+          "auc_mean": 0.7693,
+          "auc_std": 0.0311,
+          "cbar_mean": 0.2773,
+          "cbar_std": 0.0094
+        },
+        "cov_conf": {
+          "f1_mean": 0.357,
+          "f1_std": 0.0838,
+          "auc_mean": 0.7577,
+          "auc_std": 0.034,
+          "cbar_mean": 0.2773,
+          "cbar_std": 0.0094
+        },
+        "equal": {
+          "f1_mean": 0.0,
+          "f1_std": 0.0,
+          "auc_mean": 0.7733,
+          "auc_std": 0.0281,
+          "cbar_mean": 0.2773,
+          "cbar_std": 0.0094
+        },
+        "two_point": {
+          "f1_mean": 0.0,
+          "f1_std": 0.0,
+          "auc_mean": 0.7736,
+          "auc_std": 0.0286,
+          "cbar_mean": 0.2773,
+          "cbar_std": 0.0094
+        },
+        "route": {
+          "f1_mean": 0.5423,
+          "f1_std": 0.0655,
+          "auc_mean": 0.7548,
+          "auc_std": 0.0332,
+          "cbar_mean": 0.2773,
+          "cbar_std": 0.0094
+        }
+      },
+      "0.75": {
+        "refusals_mean": 6.4,
+        "refusals_std": 1.07,
+        "cov": {
+          "f1_mean": 0.2055,
+          "f1_std": 0.0933,
+          "auc_mean": 0.6817,
+          "auc_std": 0.0454,
+          "cbar_mean": 0.1532,
+          "cbar_std": 0.0058
+        },
+        "cov_conf": {
+          "f1_mean": 0.1711,
+          "f1_std": 0.0755,
+          "auc_mean": 0.6807,
+          "auc_std": 0.042,
+          "cbar_mean": 0.1532,
+          "cbar_std": 0.0058
+        },
+        "equal": {
+          "f1_mean": 0.0,
+          "f1_std": 0.0,
+          "auc_mean": 0.7018,
+          "auc_std": 0.0443,
+          "cbar_mean": 0.1532,
+          "cbar_std": 0.0058
+        },
+        "two_point": {
+          "f1_mean": 0.0,
+          "f1_std": 0.0,
+          "auc_mean": 0.7008,
+          "auc_std": 0.0446,
+          "cbar_mean": 0.1532,
+          "cbar_std": 0.0058
+        },
+        "route": {
+          "f1_mean": 0.3354,
+          "f1_std": 0.0827,
+          "auc_mean": 0.6438,
+          "auc_std": 0.054,
+          "cbar_mean": 0.1532,
+          "cbar_std": 0.0058
+        }
+      }
+    }
+  }
+}

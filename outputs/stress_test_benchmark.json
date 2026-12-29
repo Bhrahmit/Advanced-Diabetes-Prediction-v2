@@ -1,0 +1,241 @@
+{
+  "description": "Ensemble stress test & calibration benchmark",
+  "stress_test": {
+    "description": "Pima held-out test set (154 patients). M1 & M2 receive only age+bmi, M3 has real features.",
+    "n_patients": 154,
+    "n_positive": 54,
+    "n_negative": 100,
+    "per_model_diagnostics": {
+      "m1_clinical_degraded": {
+        "brier_score": 0.2471,
+        "f1": 0.0,
+        "roc_auc": 0.7319,
+        "mean_prob": 0.1602,
+        "std_prob": 0.1161
+      },
+      "m2_brfss_degraded": {
+        "brier_score": 0.269,
+        "f1": 0.0,
+        "roc_auc": 0.4843,
+        "mean_prob": 0.1557,
+        "std_prob": 0.0314
+      },
+      "m3_pima_real": {
+        "brier_score": 0.1713,
+        "f1": 0.6833,
+        "roc_auc": 0.825,
+        "mean_prob": 0.4114,
+        "std_prob": 0.3316
+      }
+    },
+    "calibration": {
+      "platt_m1_coef": 2.9761,
+      "platt_m1_intercept": -1.1346,
+      "platt_m2_coef": 0.2238,
+      "platt_m2_intercept": -0.6606,
+      "m1_mean_prob_before": 0.1602,
+      "m1_mean_prob_after": 0.3445,
+      "m2_mean_prob_before": 0.1557,
+      "m2_mean_prob_after": 0.3485
+    },
+    "results": {
+      "a) Fixed-weight (baseline)": {
+        "f1": 0.0,
+        "roc_auc": 0.8137,
+        "avg_precision": 0.6561,
+        "accuracy": 0.6429,
+        "precision": 0.0,
+        "recall": 0.0,
+        "brier_score": 0.1906,
+        "confusion_matrix": {
+          "TN": 99,
+          "FP": 1,
+          "FN": 54,
+          "TP": 0
+        }
+      },
+      "b) Stacked meta-model": {
+        "f1": 0.6613,
+        "roc_auc": 0.8085,
+        "avg_precision": 0.6412,
+        "accuracy": 0.7273,
+        "precision": 0.5857,
+        "recall": 0.7593,
+        "brier_score": 0.1843,
+        "confusion_matrix": {
+          "TN": 71,
+          "FP": 29,
+          "FN": 13,
+          "TP": 41
+        }
+      },
+      "c) Fixed-weight + recalibration": {
+        "f1": 0.5652,
+        "roc_auc": 0.8226,
+        "avg_precision": 0.7033,
+        "accuracy": 0.7403,
+        "precision": 0.6842,
+        "recall": 0.4815,
+        "brier_score": 0.1797,
+        "confusion_matrix": {
+          "TN": 88,
+          "FP": 12,
+          "FN": 28,
+          "TP": 26
+        }
+      },
+      "d) Confidence-weighted": {
+        "f1": 0.6139,
+        "roc_auc": 0.8244,
+        "avg_precision": 0.7169,
+        "accuracy": 0.7468,
+        "precision": 0.6596,
+        "recall": 0.5741,
+        "brier_score": 0.1639,
+        "confusion_matrix": {
+          "TN": 84,
+          "FP": 16,
+          "FN": 23,
+          "TP": 31
+        }
+      },
+      "--- M3 Pima solo (reference)": {
+        "f1": 0.6833,
+        "roc_auc": 0.825,
+        "avg_precision": 0.7124,
+        "accuracy": 0.7532,
+        "precision": 0.6212,
+        "recall": 0.7593,
+        "brier_score": 0.1713,
+        "confusion_matrix": {
+          "TN": 75,
+          "FP": 25,
+          "FN": 13,
+          "TP": 41
+        }
+      }
+    }
+  },
+  "normal_test": {
+    "description": "diabetes_clean.csv shared corpus (99k rows). M1 has real clinical features.",
+    "n_patients": 99071,
+    "results": {
+      "a) Fixed-weight (baseline)": {
+        "f1": 0.2426,
+        "roc_auc": 0.8256,
+        "avg_precision": 0.2953,
+        "accuracy": 0.906,
+        "precision": 0.3932,
+        "recall": 0.1754,
+        "brier_score": 0.0955,
+        "confusion_matrix": {
+          "TN": 88270,
+          "FP": 2301,
+          "FN": 7009,
+          "TP": 1491
+        }
+      },
+      "b) Stacked meta-model": {
+        "f1": 0.2861,
+        "roc_auc": 0.829,
+        "avg_precision": 0.3011,
+        "accuracy": 0.6165,
+        "precision": 0.1702,
+        "recall": 0.8958,
+        "brier_score": 0.2545,
+        "confusion_matrix": {
+          "TN": 53462,
+          "FP": 37109,
+          "FN": 886,
+          "TP": 7614
+        }
+      },
+      "c) Fixed-weight + recalibration": {
+        "f1": 0.2073,
+        "roc_auc": 0.7747,
+        "avg_precision": 0.2129,
+        "accuracy": 0.873,
+        "precision": 0.2231,
+        "recall": 0.1936,
+        "brier_score": 0.1343,
+        "confusion_matrix": {
+          "TN": 84840,
+          "FP": 5731,
+          "FN": 6854,
+          "TP": 1646
+        }
+      },
+      "d) Confidence-weighted": {
+        "f1": 0.3763,
+        "roc_auc": 0.8363,
+        "avg_precision": 0.3275,
+        "accuracy": 0.8746,
+        "precision": 0.3282,
+        "recall": 0.4411,
+        "brier_score": 0.0965,
+        "confusion_matrix": {
+          "TN": 82896,
+          "FP": 7675,
+          "FN": 4751,
+          "TP": 3749
+        }
+      }
+    }
+  },
+  "individual_model_own_test": {
+    "m1_clinical": {
+      "f1": 0.361,
+      "roc_auc": 0.8174,
+      "avg_precision": 0.2776,
+      "accuracy": 0.8226,
+      "precision": 0.2612,
+      "recall": 0.5841,
+      "brier_score": 0.1199,
+      "confusion_matrix": {
+        "TN": 15307,
+        "FP": 2808,
+        "FN": 707,
+        "TP": 993
+      }
+    },
+    "m2_brfss": {
+      "f1": 0.3966,
+      "roc_auc": 0.7782,
+      "avg_precision": 0.3482,
+      "accuracy": 0.6794,
+      "precision": 0.2688,
+      "recall": 0.7563,
+      "brier_score": 0.192,
+      "confusion_matrix": {
+        "TN": 29122,
+        "FP": 14545,
+        "FN": 1723,
+        "TP": 5346
+      }
+    },
+    "m3_pima": {
+      "f1": 0.6833,
+      "roc_auc": 0.825,
+      "avg_precision": 0.7124,
+      "accuracy": 0.7532,
+      "precision": 0.6212,
+      "recall": 0.7593,
+      "brier_score": 0.1713,
+      "confusion_matrix": {
+        "TN": 75,
+        "FP": 25,
+        "FN": 13,
+        "TP": 41
+      }
+    }
+  },
+  "stacked_meta_model_info": {
+    "loaded": true,
+    "coefficients": {
+      "m1": 4.544,
+      "m2": 1.206,
+      "m3": 3.208
+    },
+    "intercept": -2.4236
+  }
+}

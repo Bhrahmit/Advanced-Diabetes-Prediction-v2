@@ -74,6 +74,124 @@ W1_WITHOUT_CLINICAL = 0.25  # │ HbA1c+glucose   0.25        0.40        0.35
 W2_WITHOUT_CLINICAL = 0.40  # │ missing
 W3_WITHOUT_CLINICAL = 0.35  # │
 
+# ── Confidence-Weighted Ensemble (alternative to fixed weights) ───────────
+# Set to True to use the confidence-weighted scheme instead of fixed weights.
+# When False, the original fixed-weight / stacked-meta-model path is used.
+USE_CONFIDENCE_WEIGHTING = False
+
+# Required-field counts per model (used for coverage ratio calculation)
+_M1_TOTAL_FIELDS = 9    # age, bmi, hypertension, heart_disease, gender_male,
+                         # smoking_risk, smoking_unknown, age_group, bmi_category
+_M2_TOTAL_FIELDS = 14   # HighBP, HighChol, CholCheck, Stroke, HeartDiseaseorAttack,
+                         # PhysActivity, Fruits, Veggies, HvyAlcoholConsump, DiffWalk,
+                         # multi_risk, age_senior, poor_health_days, low_income_no_doc
+_M3_TOTAL_FIELDS = 13   # Pregnancies, Glucose, BloodPressure, SkinThickness, Insulin,
+                         # BMI, DiabetesPedigreeFunction, Age, glucose_category,
+                         # bmi_category, age_group, glucose_bmi_interaction, high_pedigree
+
+
+def confidence_weighted_ensemble(prob_m1, prob_m2, prob_m3,
+                                  m1_field_coverage, m2_field_coverage, m3_field_coverage):
+    """
+    Continuous, confidence-conditioned weighting scheme.
+
+    Each model's effective weight = base_weight × field_coverage × confidence
+
+    Parameters:
+      prob_m1/m2/m3           : predicted probability (float)
+      m1/m2/m3_field_coverage : fraction [0,1] of that model's features that
+                                were actually provided (not defaulted)
+
+    The confidence score = 2 * |prob - 0.5|
+      - A model predicting 0.05 or 0.95 is confident → score ≈ 1.0
+      - A model stuck near 0.50 (uncertain/uninformed) → score ≈ 0.0
+
+    Weights are re-normalized to sum to 1.0.
+    """
+    # Confidence: how far each model's probability is from 0.5
+    conf1 = 2.0 * abs(prob_m1 - 0.5)
+    conf2 = 2.0 * abs(prob_m2 - 0.5)
+    conf3 = 2.0 * abs(prob_m3 - 0.5)
+
+    # Small floor prevents a model from being completely zeroed out
+    eps = 0.05
+    ew1 = m1_field_coverage * (conf1 + eps)
+    ew2 = m2_field_coverage * (conf2 + eps)
+    ew3 = m3_field_coverage * (conf3 + eps)
+
+    total = ew1 + ew2 + ew3
+    if total < 1e-10:
+        total = 1e-10
+
+    w1 = ew1 / total
+    w2 = ew2 / total
+    w3 = ew3 / total
+
+    return w1 * prob_m1 + w2 * prob_m2 + w3 * prob_m3, (w1, w2, w3)
+
+
+def _compute_field_coverage(data) -> tuple:
+    """Count how many of each model's required fields were actually provided
+    (not left at their default/None value) and return coverage fractions."""
+
+    # M1: age & bmi always provided (from height/weight). Others may be defaulted.
+    m1_provided = 2  # age, bmi always present
+    if data.hypertension and data.hypertension != 0:
+        m1_provided += 1
+    if data.heart_disease and data.heart_disease != 0:
+        m1_provided += 1
+    # gender is always provided (required field)
+    m1_provided += 1  # gender_male
+    if data.smoking_history != "no info":
+        m1_provided += 2  # smoking_risk + smoking_unknown both become informative
+    # age_group and bmi_category are derived from age/bmi — always available
+    m1_provided += 2
+
+    # M2: BRFSS lifestyle fields
+    m2_provided = 0
+    if data.HighBP:       m2_provided += 1
+    if data.HighChol:     m2_provided += 1
+    if data.CholCheck is not None: m2_provided += 1
+    if data.Stroke:       m2_provided += 1
+    if data.HeartDiseaseorAttack: m2_provided += 1
+    if data.PhysActivity is not None: m2_provided += 1
+    if data.Fruits:       m2_provided += 1
+    if data.Veggies:      m2_provided += 1
+    if data.HvyAlcoholConsump: m2_provided += 1
+    if data.DiffWalk:     m2_provided += 1
+    # Derived: multi_risk, age_senior always computable; poor_health_days from user input
+    m2_provided += 2  # multi_risk, age_senior
+    if data.mental_health_days or data.physical_health_days:
+        m2_provided += 1
+    if data.low_income_no_doc:
+        m2_provided += 1
+
+    # M3: Pima biometric fields
+    m3_provided = 2  # BMI + Age always present
+    if data.blood_glucose_level is not None:
+        m3_provided += 1  # Glucose
+    if data.blood_pressure is not None:
+        m3_provided += 1
+    if data.insulin is not None:
+        m3_provided += 1
+    # Pregnancies and SkinThickness are never collected → always defaulted
+    # DiabetesPedigreeFunction computed from family history flags
+    if (data.parent_with_diabetes or data.sibling_with_diabetes or
+        data.grandparent_with_diabetes or data.two_or_more_relatives):
+        m3_provided += 1
+    # Derived features from Glucose/BMI/Age
+    m3_provided += 4  # glucose_category, bmi_category, age_group, glucose_bmi_interaction
+    if data.blood_glucose_level is not None:
+        pass  # glucose_category already better → already counted
+    # high_pedigree derived from pedigree
+    m3_provided += 1
+
+    return (
+        min(m1_provided / _M1_TOTAL_FIELDS, 1.0),
+        min(m2_provided / _M2_TOTAL_FIELDS, 1.0),
+        min(m3_provided / _M3_TOTAL_FIELDS, 1.0),
+    )
+
 # ── Load Model 1: Clinical (diabetes_prediction_dataset) ─────────────────
 model  = None
 scaler = None
@@ -815,11 +933,17 @@ def _run_ensemble_prediction(data: UserInput) -> dict:
             print(f"[WARN] Model 3 (Pima) failed, using M1 fallback: {pima_err}")
             prob_m3 = prob_m1
 
-    # ── 3-Model Ensemble (Stacked or Fixed-Weight) ─────────────────────────
+    # ── 3-Model Ensemble (Confidence-Weighted / Stacked / Fixed-Weight) ─────
     has_clinical = (data.HbA1c_level is not None and data.blood_glucose_level is not None)
     use_stacking = meta_model is not None
 
-    if use_stacking:
+    if USE_CONFIDENCE_WEIGHTING:
+        # ── Alternative: Confidence-weighted ensemble ────────────────────
+        m1_cov, m2_cov, m3_cov = _compute_field_coverage(data)
+        prob_combined, (W1, W2, W3) = confidence_weighted_ensemble(
+            prob_m1, prob_m2, prob_m3, m1_cov, m2_cov, m3_cov)
+        W1, W2, W3 = round(W1, 2), round(W2, 2), round(W3, 2)
+    elif use_stacking:
         # Stacked meta-model: learned combination from out-of-fold predictions.
         # Input: [prob_m1, prob_m2, prob_m3]  — 3 features only.
         # has_clinical is NOT a meta-model feature (it would leak the label during training).
